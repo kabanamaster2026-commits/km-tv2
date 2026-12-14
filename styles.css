@@ -563,3 +563,53 @@ main{padding-bottom:8px}
   .channel-logo { height:56px!important; }
   .channel-card { flex-basis:clamp(108px,10.5vw,136px)!important; }
 }
+
+
+/* KM TV tablet landscape: balanced hero, breathing room and clear touch feedback */
+@media (orientation:landscape) and (min-width:700px) {
+  .app-shell { padding-left:clamp(12px,1.5vw,24px)!important; padding-right:clamp(12px,1.5vw,24px)!important; }
+  .feature {
+    height:clamp(250px,46vh,360px)!important;
+    min-height:250px!important;
+    margin-top:clamp(8px,1.4vh,14px)!important;
+    margin-bottom:0!important;
+  }
+  .feature-content { padding:clamp(15px,2.4vh,27px) clamp(17px,2.2vw,32px)!important; }
+  .feature-art { max-width:66%!important; }
+  .channels-section { margin-top:clamp(24px,4vh,38px)!important; }
+  .section-heading { margin:0 0 11px!important; }
+  .channel-rail {
+    gap:clamp(12px,1.25vw,19px)!important;
+    padding:7px 4px 14px!important;
+  }
+  .channel-card {
+    flex:0 0 clamp(126px,12vw,166px)!important;
+    min-height:0!important;
+    border:1px solid rgba(255,255,255,.10)!important;
+    border-radius:11px!important;
+    transform:translateY(0);
+    transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,background .18s ease!important;
+  }
+  .channel-card:hover,.channel-card:focus-visible {
+    transform:translateY(-2px)!important;
+    border-color:rgba(48,151,255,.58)!important;
+    box-shadow:0 5px 16px rgba(20,115,220,.16)!important;
+    outline:none!important;
+  }
+  .channel-card.selected {
+    border-color:rgba(48,151,255,.82)!important;
+    box-shadow:0 0 0 1px rgba(48,151,255,.18),0 5px 18px rgba(20,115,220,.18)!important;
+  }
+  .channel-logo { height:clamp(68px,10vh,90px)!important; }
+  .channel-logo img { max-width:84%!important; max-height:clamp(46px,7vh,66px)!important; }
+  .card-meta { padding:8px 9px 10px!important; }
+  .card-name { font-size:clamp(10px,.92vw,12px)!important; }
+  .card-status { font-size:7px!important; margin-top:4px!important; }
+}
+@media (orientation:landscape) and (min-width:700px) and (max-height:620px) {
+  .feature { height:clamp(250px,43vh,285px)!important; min-height:250px!important; }
+  .channels-section { margin-top:22px!important; }
+  .channel-logo { height:64px!important; }
+  .channel-logo img { max-height:48px!important; }
+  .channel-card { flex-basis:clamp(120px,11vw,146px)!important; }
+}
