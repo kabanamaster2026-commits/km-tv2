@@ -16,6 +16,8 @@ import android.content.Intent;
 import android.net.Uri;
 import android.graphics.Color;
 import android.widget.FrameLayout;
+import java.util.HashMap;
+import java.util.Map;
 
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.Player;
@@ -116,8 +118,14 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> {
             try {
                 if (player == null) {
+                    Map<String, String> requestHeaders = new HashMap<>();
+                    String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
+                    if (host.contains("rtp.pt")) requestHeaders.put("Referer", "https://www.rtp.pt/");
+                    else if (host.contains("impresa.pt") || host.contains("okast.tv")) requestHeaders.put("Referer", "https://sic.pt/");
+                    else if (host.contains("iol.pt")) requestHeaders.put("Referer", "https://cnnportugal.iol.pt/");
                     DefaultHttpDataSource.Factory httpFactory = new DefaultHttpDataSource.Factory()
-                        .setUserAgent("Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 KM-TV")
+                        .setUserAgent("Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 KM-TV")
+                        .setDefaultRequestProperties(requestHeaders)
                         .setAllowCrossProtocolRedirects(true)
                         .setConnectTimeoutMs(15000)
                         .setReadTimeoutMs(20000);
