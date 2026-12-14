@@ -130,6 +130,7 @@ public class MainActivity extends Activity {
             try {
                 if (player != null) { player.release(); player = null; }
                 if (playerView != null) { root.removeView(playerView); playerView = null; }
+                if (nativePreviewFade != null) { root.removeView(nativePreviewFade); nativePreviewFade = null; }
                 Map<String, String> requestHeaders = headersFor(uri);
                 DefaultHttpDataSource.Factory httpFactory = new DefaultHttpDataSource.Factory()
                     .setUserAgent("Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
@@ -160,9 +161,11 @@ public class MainActivity extends Activity {
                     GradientDrawable.Orientation.LEFT_RIGHT,
                     new int[] { Color.argb(245, 4, 8, 15), Color.argb(175, 4, 8, 15), Color.TRANSPARENT }
                 ));
-                root.addView(fade, new FrameLayout.LayoutParams(
-                    Math.max(1, Math.round(width)), Math.max(1, Math.round(height))
-                ) {{ leftMargin = Math.round(left); topMargin = Math.round(top); }});
+                FrameLayout.LayoutParams fadeParams = new FrameLayout.LayoutParams(
+                    Math.max(1, Math.round(width)), Math.max(1, Math.round(height)));
+                fadeParams.leftMargin = Math.round(left);
+                fadeParams.topMargin = Math.round(top);
+                root.addView(fade, fadeParams);
                 nativePreviewFade = fade;
                 webView.setVisibility(View.VISIBLE);
                 player.setMediaItem(MediaItem.fromUri(uri));
@@ -205,6 +208,7 @@ public class MainActivity extends Activity {
                     root.removeView(playerView);
                     playerView = null;
                 }
+                if (nativePreviewFade != null) { root.removeView(nativePreviewFade); nativePreviewFade = null; }
                 Map<String, String> requestHeaders = new HashMap<>();
                 String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
                 if (host.contains("rtp.pt") || host.contains("rtpplay.pt")) {
@@ -334,6 +338,7 @@ public class MainActivity extends Activity {
                     player.stop();
                     player.clearMediaItems();
                     playerView.setVisibility(View.GONE);
+                    if (nativePreviewFade != null) { root.removeView(nativePreviewFade); nativePreviewFade = null; }
                 }
             });
         }
