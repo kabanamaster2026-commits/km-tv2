@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "15 4 * * *"
 permissions:
   contents: read
   pages: write
@@ -71,6 +73,12 @@ jobs:
             if (!response.ok || !ids.length) throw new Error("Feed XMLTV sem canais válidos");
           } catch (error) { console.error("EPG_PROBE_FAILED",String(error)); process.exitCode=1; }
           NODE
+      - name: Download Portugal EPG for same-origin playback
+        run: |
+          mkdir -p epg
+          curl -fL --retry 3 --retry-delay 2 "https://m3u-edit.com/epg-source.php?file=PT1.xml.gz" -o epg/PT1.xml.gz
+          gzip -t epg/PT1.xml.gz
+          ls -lh epg/PT1.xml.gz
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
