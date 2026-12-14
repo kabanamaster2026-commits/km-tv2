@@ -81,3 +81,89 @@ main{padding-bottom:30px}.feature{position:relative;min-height:450px;margin:34px
 .player{padding:0!important;overflow:hidden}
 .video-stage{position:absolute!important;inset:0!important;width:100vw;height:100dvh;min-height:100dvh;border:0!important;border-radius:0!important}
 .video-stage video{width:100%;height:100%;object-fit:contain;background:#000}
+
+/* Featured live picture: true 16:9 window with a left-side text fade */
+.feature{
+ position:relative;
+ aspect-ratio:16/9;
+ min-height:0;
+ height:auto;
+ max-height: min(42vw, 560px);
+ overflow:hidden;
+ isolation:isolate;
+}
+.feature-content{
+ position:relative;
+ z-index:4;
+ width:52%;
+ min-height:100%;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ padding:clamp(22px,3vw,48px);
+ pointer-events:none;
+}
+.feature-content button{pointer-events:auto}
+.feature-art{
+ position:absolute;
+ z-index:1;
+ top:0;
+ right:0;
+ bottom:0;
+ left:auto;
+ width:62%;
+ height:100%;
+ aspect-ratio:16/9;
+ overflow:hidden;
+ opacity:1;
+ border-radius:0 16px 16px 0;
+ background:#02050a;
+}
+.feature-preview{
+ position:absolute;
+ inset:0;
+ display:block;
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ opacity:1;
+ background:#02050a;
+}
+.feature-art:after{
+ content:"";
+ position:absolute;
+ inset:0;
+ z-index:2;
+ pointer-events:none;
+ background:linear-gradient(90deg,
+   #080d16 0%,
+   rgba(8,13,22,.96) 7%,
+   rgba(8,13,22,.78) 22%,
+   rgba(8,13,22,.35) 48%,
+   rgba(8,13,22,.05) 75%,
+   transparent 100%),
+   linear-gradient(0deg,rgba(2,5,10,.35),transparent 40%);
+}
+.feature-channel-mark{display:none!important}
+.feature-live{z-index:3;right:20px;top:18px}
+.feature-backdrop{z-index:0}
+@media(max-width:850px){
+ .feature{aspect-ratio:16/9;max-height:none;min-height:0}
+ .feature-content{width:60%;padding:20px}
+ .feature-art{left:auto;right:0;width:66%;height:100%;inset-block:0}
+}
+@media(max-width:600px){
+ .feature{aspect-ratio:16/9;min-height:0;max-height:none;margin:14px 0 22px}
+ .feature-content{width:68%;padding:14px 12px}
+ .feature-art{width:72%;left:auto;right:0;inset-block:0;opacity:1}
+ .feature h1{font-size:clamp(19px,5vw,27px)}
+ .feature-logo{height:27px;margin:3px 0}
+ .feature-logo img{max-height:27px;max-width:110px}
+ .feature-content>p{font-size:10px;line-height:1.35;max-width:190px;margin:4px 0}
+ .eyebrow{font-size:8px;gap:6px}
+ .programme{display:none}
+ .feature-actions{margin-top:8px}
+ .watch-button{padding:7px 10px;font-size:9px}
+ .feature-hint{display:none}
+ .feature-live{right:9px;top:9px;font-size:8px}
+}
