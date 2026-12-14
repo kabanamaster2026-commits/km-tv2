@@ -1292,140 +1292,55 @@ html{height:100%}
 }
 
 
-/* KM TV 1.6.4 — hierarquia visual corrigida para tablets em paisagem */
-@media screen and (orientation:landscape) and (min-width:600px) {
-  html,body {height:100%!important;min-height:100%!important;overflow:hidden!important}
-  body {height:100dvh!important;min-height:100dvh!important}
-  .app-shell {
-    height:100dvh!important;min-height:100dvh!important;width:100%!important;max-width:none!important;
-    margin:0!important;padding:0 clamp(22px,3vw,46px)!important;
-    display:flex!important;flex-direction:column!important;overflow:hidden!important;
-  }
-  /* A marca fica exclusivamente no cabeçalho, nunca dentro do destaque. */
-  .topbar {
-    position:relative!important;z-index:10!important;display:flex!important;align-items:center!important;
-    justify-content:flex-start!important;flex:0 0 62px!important;height:62px!important;min-height:62px!important;
-    width:100%!important;margin:0!important;padding:0!important;border-bottom:1px solid #ffffff18!important;
-    background:#05080f!important;
-  }
-  .topbar .brand {
-    position:static!important;left:auto!important;top:auto!important;transform:none!important;
-    display:flex!important;align-items:center!important;gap:10px!important;margin:0!important;
-    white-space:nowrap!important;font-size:23px!important;line-height:1!important;
-  }
-  .topbar .brand img {display:block!important;width:36px!important;height:36px!important;margin:0!important}
-  .topbar .top-right {position:absolute!important;right:0!important;top:50%!important;transform:translateY(-50%)!important;margin:0!important}
-  main {
-    flex:1 1 auto!important;min-height:0!important;height:auto!important;width:100%!important;
-    margin:0!important;padding:0 0 8px!important;display:flex!important;flex-direction:column!important;
-    justify-content:flex-start!important;gap:0!important;overflow:hidden!important;
-  }
-  .feature {
-    position:relative!important;isolation:isolate!important;z-index:1!important;
-    flex:0 0 clamp(340px,53vh,490px)!important;width:100%!important;
-    height:clamp(340px,53vh,490px)!important;min-height:0!important;max-height:none!important;
-    aspect-ratio:auto!important;margin:14px 0 16px!important;border-radius:18px!important;
-    overflow:hidden!important;background:#0c2d48!important;
-  }
-  .feature-content {
-    position:relative!important;z-index:5!important;display:flex!important;flex-direction:column!important;
-    align-items:flex-start!important;justify-content:center!important;text-align:left!important;
-    width:55%!important;max-width:55%!important;height:100%!important;min-height:0!important;
-    padding:28px clamp(25px,3.2vw,48px)!important;margin:0!important;
-  }
-  .feature-channel-heading {
-    display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
-    gap:15px!important;width:100%!important;margin:0 0 15px!important;padding:0!important;
-  }
-  .feature-channel-heading img.feature-logo {
-    display:block!important;position:static!important;flex:0 0 auto!important;
-    width:auto!important;height:auto!important;max-width:88px!important;max-height:62px!important;
-    margin:0!important;padding:0!important;object-fit:contain!important;object-position:center!important;
-  }
-  .feature-channel-heading h1 {
-    display:block!important;margin:0!important;padding:0!important;
-    font-size:clamp(26px,3vw,40px)!important;line-height:1.08!important;
-    text-align:left!important;white-space:normal!important;letter-spacing:-.8px!important;
-  }
-  .programme {display:block!important;width:100%!important;max-width:470px!important;margin:0!important;text-align:left!important}
-  .programme>span {display:block!important;margin:0 0 8px!important;font-size:10px!important;letter-spacing:1.5px!important}
-  .programme>b {display:block!important;font-size:clamp(13px,1.3vw,17px)!important;line-height:1.4!important}
-  .programme small {display:block!important;margin-top:5px!important;font-size:11px!important}
-  .hero-progress {width:100%!important;max-width:380px!important;margin:11px 0 7px!important}
-  .feature-art {
-    position:absolute!important;z-index:1!important;inset:0 0 0 29%!important;
-    width:71%!important;height:100%!important;max-width:none!important;margin:0!important;
-    border-radius:0 18px 18px 0!important;overflow:hidden!important;
-  }
-  .feature-preview {display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important}
-  .feature:after {
-    content:""!important;display:block!important;position:absolute!important;z-index:3!important;
-    pointer-events:none!important;inset:0 auto 0 22%!important;width:52%!important;
-    background:linear-gradient(90deg,#0c2d48 0%,rgba(12,45,72,.98) 20%,rgba(12,45,72,.86) 42%,rgba(12,45,72,.48) 69%,rgba(12,45,72,.08) 100%)!important;
-  }
-  .feature-art:after,.feature-channel-mark {display:none!important}
-  .channels-section {
-    flex:1 1 auto!important;min-height:0!important;width:100%!important;
-    margin:0!important;padding:0!important;display:flex!important;flex-direction:column!important;
-    justify-content:flex-start!important;align-items:stretch!important;overflow:hidden!important;
-  }
-  .section-heading {
-    flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;
-    margin:0 0 10px!important;padding:0!important;text-align:left!important;
-  }
-  .section-heading>div {text-align:left!important}
-  .section-heading h2 {margin:0!important;font-size:20px!important;line-height:1.2!important}
-  .channel-rail {
-    flex:0 0 auto!important;width:100%!important;min-height:0!important;
-    display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;justify-content:flex-start!important;
-    gap:12px!important;margin:0!important;padding:3px 3px 12px!important;
-    overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory!important;
-    scroll-padding-inline:8px!important;scrollbar-width:none!important;
-  }
-  .channel-rail::-webkit-scrollbar {display:none!important}
-  .channel-card {
-    position:relative!important;display:flex!important;flex:0 0 clamp(142px,13.2vw,174px)!important;
-    flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
-    height:clamp(142px,18vh,174px)!important;min-height:0!important;padding:0!important;
-    margin:0!important;border:1px solid #ffffff20!important;border-radius:12px!important;
-    overflow:hidden!important;background:linear-gradient(155deg,#142235,#091321)!important;
-    text-align:center!important;scroll-snap-align:start!important;
-  }
-  .channel-card.selected {border:1px solid #278cff!important;box-shadow:0 0 0 1px #278cff55,0 8px 22px #167dff22!important}
-  .channel-card:hover {transform:translateY(-2px)!important}
-  .channel-logo {
-    position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;
-    flex:0 0 clamp(78px,10.5vh,100px)!important;width:100%!important;height:clamp(78px,10.5vh,100px)!important;
-    min-height:0!important;margin:0!important;padding:12px!important;
-    background:radial-gradient(ellipse at 50% 42%,#1d3c59 0%,#0b1421 76%)!important;
-  }
-  .channel-logo:after {display:none!important}
-  .channel-logo img {display:block!important;position:relative!important;z-index:1!important;
-    width:auto!important;height:auto!important;max-width:84%!important;max-height:68px!important;
-    object-fit:contain!important;object-position:center!important;margin:0!important;filter:none!important}
-  .logo-fallback {display:none;max-width:100%;color:#eaf3ff;font-size:14px;font-weight:900;line-height:1.15;text-align:center;letter-spacing:.2px}
-  .channel-logo.logo-missing .logo-fallback {display:block!important}
-  .card-meta {
-    display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:center!important;
-    justify-content:center!important;gap:5px!important;width:100%!important;min-width:0!important;
-    margin:0!important;padding:8px 9px!important;text-align:center!important;background:#0b1421!important;
-  }
-  .card-name {
-    display:block!important;width:100%!important;max-width:100%!important;
-    margin:0!important;color:#f5f8fc!important;font-size:clamp(10px,.95vw,12px)!important;
-    font-weight:800!important;line-height:1.2!important;white-space:normal!important;
-    overflow:hidden!important;text-overflow:ellipsis!important;text-align:center!important;
-    display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;
-  }
-  .card-epg {display:none!important}
-  footer {display:none!important}
+
+
+/* KM TV — reposição do destaque original e cartões completos */
+@media screen and (orientation:landscape) and (min-width:600px){
+ .app-shell{height:100dvh!important;min-height:100dvh!important;display:flex!important;flex-direction:column!important;padding:0 clamp(20px,3vw,46px)!important;overflow:hidden!important}
+ .topbar{flex:0 0 42px!important;height:42px!important;min-height:42px!important;border:0!important;background:transparent!important}
+ .topbar>.brand{display:none!important}
+ .topbar .top-right{margin-left:auto!important}
+ main{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:0 0 10px!important}
+ .feature{flex:0 0 clamp(360px,53vh,470px)!important;height:clamp(360px,53vh,470px)!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;margin:5px 0 16px!important;border-radius:18px!important;background:#0c2d48!important}
+ .feature-content{width:55%!important;height:100%!important;padding:clamp(22px,3vw,42px)!important;justify-content:center!important;pointer-events:auto!important}
+ .feature-brand{display:flex!important;align-items:center!important;gap:11px!important;margin:0 0 22px!important;color:#fff!important;font-size:clamp(19px,2vw,26px)!important;font-weight:900!important;letter-spacing:-.7px!important}
+ .feature-brand img{display:block!important;width:36px!important;height:36px!important;object-fit:contain!important}
+ .feature-channel-heading{display:flex!important;align-items:center!important;gap:13px!important;margin:0 0 12px!important}
+ .feature-channel-heading img.feature-logo{display:block!important;max-width:76px!important;max-height:52px!important;width:auto!important;height:auto!important;object-fit:contain!important}
+ .feature-channel-heading h1{font-size:clamp(27px,3vw,42px)!important;line-height:1.08!important;margin:0!important}
+ .programme{display:block!important;max-width:450px!important;width:100%!important}
+ .programme>span{font-size:9px!important;margin-bottom:6px!important}
+ .programme>b{font-size:clamp(12px,1.25vw,16px)!important}
+ .programme small{display:block!important}
+ .feature-actions{display:flex!important;align-items:center!important;margin-top:22px!important;gap:12px!important}
+ .watch-button{display:inline-flex!important;align-items:center!important;gap:10px!important;padding:13px 22px!important;border-radius:8px!important;background:linear-gradient(110deg,#1685ff,#20b9ed)!important;color:#fff!important;font-size:11px!important;font-weight:900!important;letter-spacing:.8px!important}
+ .watch-button img{width:22px!important;height:22px!important}
+ .feature-hint{display:block!important;color:#c1d9ee!important;font-size:10px!important}
+ .feature-art{inset:0 0 0 30%!important;width:70%!important;height:100%!important;z-index:1!important;border-radius:0 18px 18px 0!important}
+ .feature-preview{width:100%!important;height:100%!important;object-fit:cover!important}
+ .feature:after{content:""!important;display:block!important;position:absolute!important;z-index:3!important;pointer-events:none!important;inset:0 auto 0 23%!important;width:50%!important;background:linear-gradient(90deg,#0c2d48 0%,rgba(12,45,72,.97) 20%,rgba(12,45,72,.80) 45%,rgba(12,45,72,.35) 72%,transparent 100%)!important}
+ .feature-art:after,.feature-channel-mark{display:none!important}
+ .feature-live{display:flex!important;z-index:4!important}
+ .channels-section{flex:1 1 auto!important;min-height:0!important;margin:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+ .section-heading{display:flex!important;flex:0 0 auto!important;margin:0 0 10px!important}
+ .channel-rail{display:flex!important;flex-flow:row nowrap!important;flex:0 0 auto!important;gap:12px!important;overflow-x:auto!important;overflow-y:hidden!important;padding:3px 3px 14px!important;scrollbar-width:none!important}
+ .channel-rail::-webkit-scrollbar{display:none!important}
+ .channel-card{display:flex!important;flex:0 0 clamp(142px,13vw,178px)!important;flex-direction:column!important;height:clamp(160px,21vh,194px)!important;min-height:0!important;padding:0!important;text-align:left!important}
+ .channel-logo{display:grid!important;flex:0 0 clamp(74px,10vh,94px)!important;height:clamp(74px,10vh,94px)!important;width:100%!important}
+ .channel-logo img{max-width:76%!important;max-height:76%!important;object-fit:contain!important}
+ .card-meta{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:4px!important;padding:8px 10px!important;text-align:left!important}
+ .card-name{display:block!important;width:100%!important;font-size:11px!important;white-space:nowrap!important;text-align:left!important}
+ .card-epg{display:flex!important;flex-direction:column!important;gap:4px!important;width:100%!important;min-width:0!important}
+ .card-programme{display:block!important;color:#aabbd0!important;font-size:9px!important;line-height:1.2!important;white-space:normal!important;overflow:hidden!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important}
+ .card-progress{display:block!important;width:100%!important;height:2px!important;background:#ffffff20!important}
+ .card-progress i{display:block!important;height:100%!important;background:linear-gradient(90deg,#278cff,#32d7ed)!important}
+ .card-times{display:block!important;color:#748ba4!important;font-size:8px!important}
+ footer{display:none!important}
 }
-@media screen and (orientation:landscape) and (min-width:600px) and (max-height:680px) {
-  .topbar {flex-basis:52px!important;height:52px!important;min-height:52px!important}
-  .feature {flex-basis:48vh!important;height:48vh!important;min-height:260px!important;margin:10px 0 12px!important}
-  .feature-content {padding:18px 24px!important}
-  .channels-section {justify-content:flex-start!important}
-  .channel-card {height:clamp(116px,19vh,142px)!important}
-  .channel-logo {flex-basis:clamp(64px,10vh,78px)!important;height:clamp(64px,10vh,78px)!important}
-  .channel-logo img {max-height:56px!important}
+@media screen and (orientation:landscape) and (min-width:600px) and (max-height:680px){
+ .feature{flex-basis:46vh!important;height:46vh!important;min-height:270px!important;margin:4px 0 12px!important}
+ .feature-brand{margin-bottom:13px!important}
+ .feature-actions{margin-top:13px!important}
+ .channel-card{height:clamp(130px,21vh,160px)!important}
+ .channel-logo{flex-basis:clamp(58px,9vh,76px)!important;height:clamp(58px,9vh,76px)!important}
 }
