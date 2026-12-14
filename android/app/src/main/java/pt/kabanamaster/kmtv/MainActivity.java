@@ -189,7 +189,7 @@ public class MainActivity extends Activity {
                 fade.setFocusable(false);
                 fade.setBackground(new GradientDrawable(
                     GradientDrawable.Orientation.LEFT_RIGHT,
-                    new int[] { Color.argb(248, 7, 16, 29), Color.argb(220, 9, 24, 39), Color.argb(150, 10, 26, 43), Color.argb(65, 10, 26, 43), Color.TRANSPARENT }
+                    new int[] { Color.argb(250, 7, 16, 29), Color.argb(238, 8, 19, 33), Color.argb(218, 9, 24, 39), Color.argb(190, 10, 25, 41), Color.argb(155, 10, 26, 43), Color.argb(112, 11, 28, 43), Color.argb(68, 9, 24, 39), Color.argb(30, 7, 16, 29), Color.TRANSPARENT }
                 ));
                 FrameLayout.LayoutParams fadeParams = new FrameLayout.LayoutParams(
                     Math.max(1, Math.round(width)), Math.max(1, Math.round(height)));
