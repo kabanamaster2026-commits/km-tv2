@@ -977,3 +977,77 @@ main{padding-bottom:8px}
     flex:0 0 auto!important;object-fit:contain!important;
   }
 }
+
+
+/* KM TV 1.6.0 — continuous blue-to-picture hero and true automatic expand mode */
+@media (min-width:700px) and (orientation:landscape) {
+  .feature {
+    position:relative!important;
+    overflow:hidden!important;
+    background:#0c2d48!important;
+  }
+  .feature-backdrop { background:transparent!important; }
+  .feature-content {
+    width:56%!important;
+    max-width:56%!important;
+    z-index:5!important;
+  }
+  .feature-art {
+    position:absolute!important;
+    top:0!important;right:0!important;bottom:0!important;
+    left:31%!important;
+    width:69%!important;max-width:none!important;height:100%!important;
+    border-radius:0!important;
+    background:#0c2d48!important;
+    overflow:hidden!important;
+    z-index:1!important;
+  }
+  .feature-preview {
+    display:block!important;
+    width:100%!important;height:100%!important;
+    object-fit:cover!important;
+    object-position:center center!important;
+    background:transparent!important;
+  }
+  .feature:after {
+    content:""!important;
+    display:block!important;
+    position:absolute!important;
+    z-index:3!important;
+    pointer-events:none!important;
+    top:0!important;bottom:0!important;
+    left:25%!important;width:48%!important;
+    background:linear-gradient(90deg,
+      #0c2d48 0%,
+      rgba(12,45,72,.99) 12%,
+      rgba(12,45,72,.91) 29%,
+      rgba(12,45,72,.70) 48%,
+      rgba(12,45,72,.36) 70%,
+      rgba(12,45,72,.10) 88%,
+      rgba(12,45,72,0) 100%)!important;
+  }
+  .feature-art:after,.feature-channel-mark {display:none!important}
+}
+@media (max-width:699px) {
+  .feature {background:#0c2d48!important}
+  .feature-backdrop {background:transparent!important}
+  .feature-art {
+    left:25%!important;right:0!important;top:0!important;bottom:0!important;
+    width:75%!important;max-width:none!important;height:100%!important;
+    border-radius:0!important;background:#0c2d48!important;
+  }
+  .feature-preview {
+    width:100%!important;height:100%!important;
+    object-fit:cover!important;background:transparent!important;
+  }
+  .feature:after {
+    content:""!important;display:block!important;position:absolute!important;
+    z-index:3!important;pointer-events:none!important;top:0!important;bottom:0!important;
+    left:12%!important;width:62%!important;
+    background:linear-gradient(90deg,#0c2d48 0%,rgba(12,45,72,.94) 24%,rgba(12,45,72,.65) 52%,rgba(12,45,72,.18) 82%,transparent 100%)!important;
+  }
+  .feature-art:after {display:none!important}
+}
+/* Fullscreen web player: EXPAND/FILL, no letterboxing and no crop. */
+.player,.video-stage {position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#000!important;overflow:hidden!important}
+.video-stage video {display:block!important;width:100%!important;height:100%!important;object-fit:fill!important;background:#000!important}
