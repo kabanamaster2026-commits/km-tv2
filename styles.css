@@ -344,7 +344,7 @@ main{padding-bottom:8px}
 .player{padding:0!important;background:#000;overflow:hidden}
 .player-top,.player-bottom{display:none!important}
 .video-stage{position:absolute!important;inset:0!important;width:100vw;height:100dvh;min-height:100dvh;border:0!important;border-radius:0!important}
-.video-stage video{width:100%;height:100%;object-fit:fill!important;background:#000}
+.video-stage video{width:100%;height:100%;object-fit:contain!important;background:#000}
 .player-message{background:#000e}
 @media(orientation:landscape) and (max-height:900px){
  .topbar{height:44px}
@@ -689,3 +689,6 @@ main{padding-bottom:8px}
  .card-times{font-size:9px;color:#c3cede}
  .channel-card:not(.has-epg) .card-programme{color:#9ba9bc}
 }
+
+/* Native and browser fullscreen: preserve the broadcast aspect ratio */
+.video-stage video{object-fit:contain!important;background:#000}
