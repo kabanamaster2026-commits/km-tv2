@@ -415,3 +415,41 @@ main{padding-bottom:8px}
  .feature{max-height:min(44vh,340px)!important;aspect-ratio:2.65/1!important}
  .programme{margin-top:7px}
 }
+
+/* Final tablet landscape refinement: taller hero, unscaled video, larger channel logos */
+@media (orientation:landscape) and (min-width:700px){
+ .feature{
+   aspect-ratio:16/9!important;
+   height:clamp(420px,54vh,620px)!important;
+   min-height:420px!important;
+   max-height:620px!important;
+   margin:24px 0 0!important;
+ }
+ .feature-art{
+   inset:0!important;
+   width:100%!important;
+   height:100%!important;
+   aspect-ratio:16/9!important;
+   overflow:hidden!important;
+ }
+ .feature-preview{
+   width:100%!important;height:100%!important;
+   object-fit:contain!important;
+   object-position:center!important;
+   background:#02050a!important;
+ }
+ .channels-section{margin-top:48px!important}
+ .section-heading{margin-bottom:20px!important}
+ .channel-rail{gap:20px!important;padding:8px 4px 22px!important}
+ .channel-card{flex:0 0 190px!important;min-height:174px!important}
+ .channel-logo{height:116px!important}
+ .channel-logo img{max-width:82%!important;max-height:82px!important;object-fit:contain!important}
+ .card-meta{padding:10px 12px 12px!important}
+}
+@media (orientation:landscape) and (min-width:700px) and (max-height:700px){
+ .feature{height:clamp(370px,54vh,470px)!important;min-height:370px!important}
+ .channels-section{margin-top:38px!important}
+ .channel-card{flex-basis:174px!important;min-height:158px!important}
+ .channel-logo{height:104px!important}
+ .channel-logo img{max-height:74px!important}
+}
