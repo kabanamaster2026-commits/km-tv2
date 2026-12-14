@@ -140,6 +140,19 @@ public class MainActivity extends Activity {
                     .setReadTimeoutMs(30000);
                 player = new ExoPlayer.Builder(this)
                     .setMediaSourceFactory(new DefaultMediaSourceFactory(httpFactory)).build();
+                player.addListener(new Player.Listener() {
+                    @Override public void onPlayerError(androidx.media3.common.PlaybackException error) {
+                        final String message = error.getErrorCodeName();
+                        runOnUiThread(() -> {
+                            if (playerView != null) playerView.setVisibility(View.GONE);
+                            if (nativePreviewFade != null) { root.removeView(nativePreviewFade); nativePreviewFade = null; }
+                            if (webView != null) {
+                                webView.evaluateJavascript(
+                                    "window.KMTVNativePreviewError && window.KMTVNativePreviewError(" + org.json.JSONObject.quote(message) + ");", null);
+                            }
+                        });
+                    }
+                });
                 player.setVolume(1f);
                 playerView = new PlayerView(this);
                 playerView.setUseController(false);
@@ -171,8 +184,10 @@ public class MainActivity extends Activity {
                 player.setMediaItem(MediaItem.fromUri(uri));
                 player.prepare();
                 player.play();
-            } catch (Exception ignored) {
+            } catch (Exception error) {
                 if (playerView != null) playerView.setVisibility(View.GONE);
+                if (webView != null) webView.evaluateJavascript(
+                    "window.KMTVNativePreviewError && window.KMTVNativePreviewError('PREVIEW_SETUP_FAILED');", null);
             }
         });
     }
