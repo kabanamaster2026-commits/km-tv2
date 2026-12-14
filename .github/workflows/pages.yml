@@ -28,28 +28,23 @@ jobs:
           const ids = ["rtp.rtp1","rtp.rtp2","sic.sic","tvi.tvi","rtp.rtp3","sic.sicnoticias","tvi.cnn","pt.euronews","rtp.rtpmemoria","tvi.tvi_ficcao","tvi.tvi_direct","tvi.vmais","sic.sicreplay","sic.sicaltadefinicao","rtp.rtpinternacional","tvi.tvi_internacional","rtp.rtpafrica","pt.canal11","pt.portocanal"];
           const base = "https://tvs-de-portugal.fly.dev/tv/" + ids.join(",");
           const get = async (url) => {
-            const response = await fetch(url, {headers:{accept:"application/json"}, signal:AbortSignal.timeout(15000)});
+            const response = await fetch(url, {headers:{accept:"application/json"}, signal:AbortSignal.timeout(12000)});
             const body = await response.text();
-            if (!response.ok) throw new Error("HTTP " + response.status + " " + url + " :: " + body.slice(0,120));
+            if (!response.ok) throw new Error("HTTP " + response.status + " :: " + body.slice(0,100));
             return JSON.parse(body);
           };
           try {
             const manifest = await get(base + "/manifest.json");
-            console.log("MANIFEST",JSON.stringify(manifest));
-            const prefix = (manifest.idPrefixes || [])[0] || "";
             const catalogId = manifest.catalogs?.find(c=>c.type==="tv")?.id;
-            if (catalogId) {
+            const catalog = await get(base + "/catalog/tv/" + catalogId + ".json");
+            const metas = catalog.metas || [];
+            console.log("ADDON",manifest.name,"catalog metas:",metas.length,"idPrefix:",manifest.idPrefixes?.[0]);
+            console.log("CATALOG",JSON.stringify(metas.map(m=>({id:m.id,name:m.name}))));
+            const results = await Promise.all(metas.map(async meta => {
               try {
-                const catalog = await get(base + "/catalog/tv/" + catalogId + ".json");
-                console.log("CATALOG_META",JSON.stringify((catalog.metas||[]).map(m=>({id:m.id,name:m.name,type:m.type}))));
-              } catch(e) { console.log("CATALOG_ERROR",String(e)); }
-            }
-            const results = await Promise.all(ids.map(async id => {
-              const streamId = prefix + id;
-              try {
-                const data = await get(base + "/stream/tv/" + encodeURIComponent(streamId) + ".json");
-                return {id,streamId,count:(data.streams||[]).length,streams:(data.streams||[]).map(s=>({type:s.type,url:s.url}))};
-              } catch(e) { return {id,streamId,error:String(e)}; }
+                const data = await get(base + "/stream/tv/" + encodeURIComponent(meta.id) + ".json");
+                return {name:meta.name,id:meta.id,streams:(data.streams||[]).length,urls:(data.streams||[]).map(s=>s.url)};
+              } catch(e) { return {name:meta.name,id:meta.id,error:String(e)}; }
             }));
             for (const result of results) console.log("STREAM_RESULT",JSON.stringify(result));
           } catch(e) { console.error("ADDON_PROBE_FAILED",String(e)); process.exitCode=1; }
