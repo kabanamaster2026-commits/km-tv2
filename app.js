@@ -23,7 +23,7 @@ const CHANNELS=[
 {id:"pt.portocanal",name:"Porto Canal",logo:LOGO+"PortoCanal.pt.png",epg:"PortoCanal.pt"}
 ];
 const $=id=>document.getElementById(id);let selected=CHANNELS.find(c=>c.featured),hls=null,heroHls=null,requestNo=0,epgData=new Map(),addonType="tv",addonReady=null;
-async function getJSON(url){const r=await fetch(url,{method:"GET",mode:"cors",cache:"no-store",headers:{Accept:"application/json"}});if(!r.ok)throw Error("HTTP "+r.status+" — "+url);const type=r.headers.get("content-type")||"";if(!type.includes("json")){const body=await r.text();throw Error("Resposta não JSON ("+type+"): "+body.slice(0,120))}return r.json()}
+async function getJSON(url){let last;for(let attempt=0;attempt<3;attempt++){try{const r=await fetch(url,{method:"GET",mode:"cors",cache:"no-store",headers:{Accept:"application/json"}});if(!r.ok){const error=Error("HTTP "+r.status+" — "+url);if(r.status<500&&r.status!==429)throw error;last=error}else{const type=r.headers.get("content-type")||"";if(!type.includes("json")){const body=await r.text();throw Error("Resposta não JSON ("+type+"): "+body.slice(0,120))}return await r.json()}}catch(e){last=e;if(attempt===2)throw e}await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)))}throw last||Error("Falha de ligação ao addon")}
 
 function tick(){const el=$("clock");if(el)el.textContent=new Intl.DateTimeFormat("pt-PT",{hour:"2-digit",minute:"2-digit"}).format(new Date())}
 const EPG_URLS=["./epg/PT1.xml.gz"];
@@ -48,7 +48,7 @@ async function checkAddon(){
   const aliases={"RTP 1":["RTP1"],"RTP 2":["RTP2"],"RTP 3":["RTP Notícias"],"Euronews":["Euronews PT"],"Canal 11":["Canal 11 Internacional"]};
   const norm=v=>(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
   for(const channel of CHANNELS){
-   const suffix=channel.id.replace(". ",":").replace(". ",":").replace(/\./g,":");
+   const suffix=channel.id.replace(/\./g,":");
    const exactId="tvpt:"+suffix;
    const byId=metas.find(m=>m.id===exactId||String(m.id||"").endsWith(":"+suffix));
    const names=[channel.name,...(aliases[channel.name]||[])].map(norm);
@@ -89,7 +89,7 @@ async function previewFeatured(c){
   const isHls=stream.type==="hls"||/\.m3u8(?:$|[?#])/i.test(stream.url);
   if(window.KMTVNative&&typeof window.KMTVNative.preview==="function"&&art){
    const rect=art.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
-   window.KMTVNative.preview(stream.url,rect.left*dpr,rect.top*dpr,rect.width*dpr,rect.height*dpr);
+   window.KMTVNative.preview(stream.url,c.name,rect.left*dpr,rect.top*dpr,rect.width*dpr,rect.height*dpr);
    v.pause();v.removeAttribute("src");v.load();return;
   }
   v.muted=false;v.volume=1;v.autoplay=true;v.playsInline=true;
