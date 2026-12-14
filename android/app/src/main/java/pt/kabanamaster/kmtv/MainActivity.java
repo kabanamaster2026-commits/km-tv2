@@ -245,7 +245,7 @@ public class MainActivity extends Activity {
                 playerView = new PlayerView(this);
                 playerView.setUseController(false);
                 playerView.setControllerAutoShow(false);
-                playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT);
+                playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FILL);
                 playerView.setKeepContentOnPlayerReset(true);
                 playerView.setPlayer(player);
                 root.addView(playerView, new FrameLayout.LayoutParams(
