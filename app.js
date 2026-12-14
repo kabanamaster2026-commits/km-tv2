@@ -2,25 +2,25 @@ const ADDON="https://tvs-de-portugal.fly.dev/tv/rtp.rtp1,rtp.rtp2,sic.sic,tvi.tv
 const ADDON_BASE=ADDON.replace(/\/manifest\.json(?:\?.*)?$/,"");
 const LOGO="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/";
 const CHANNELS=[
-{id:"rtp.rtp1",name:"RTP 1",logo:LOGO+"RTP1.png",epg:"RTP1.pt"},
-{id:"rtp.rtp2",name:"RTP 2",logo:LOGO+"RTP2.png",epg:"RTP2.pt"},
-{id:"sic.sic",name:"SIC",logo:LOGO+"SIC.png",epg:"SIC.pt"},
-{id:"tvi.tvi",name:"TVI",logo:LOGO+"TVI.png",epg:"TVI.pt"},
-{id:"rtp.rtp3",name:"RTP 3",logo:LOGO+"RTP-Notícias.png",epg:"RTPNoticias.pt"},
-{id:"sic.sicnoticias",name:"SIC Notícias",logo:LOGO+"SIC-Notícias.png",epg:"SICNoticias.pt"},
-{id:"tvi.cnn",name:"CNN Portugal",logo:LOGO+"CNN-Portugal.png",epg:"CNNPortugal.pt",featured:true},
-{id:"pt.euronews",name:"Euronews",logo:LOGO+"euronews-logo-225x225.png",epg:"EuronewsPortuguese.fr"},
-{id:"rtp.rtpmemoria",name:"RTP Memória",logo:LOGO+"RTP-Memória.png",epg:"RTPMemoria.pt"},
-{id:"tvi.tvi_ficcao",name:"TVI Ficção",logo:LOGO+"TVI-Ficção.png",epg:"TVIFiccao.pt"},
-{id:"tvi.tvi_direct",name:"TVI Reality",logo:LOGO+"TVI-Reality.png",epg:"TVIReality.pt"},
-{id:"tvi.vmais",name:"V+",logo:LOGO+"vmaistvi.png",epg:"VPlusTVI.pt"},
-{id:"sic.sicreplay",name:"SIC Replay",logo:LOGO+"SIC-Replay.png",epg:"SICReplay.pt"},
-{id:"sic.sicaltadefinicao",name:"SIC Alta Definição",logo:LOGO+"SIC-Alta-Definição.png",epg:"SICAltaDefinicao.pt"},
-{id:"rtp.rtpinternacional",name:"RTP Internacional",logo:LOGO+"RTP-Mundo.png",epg:"RTPMundo.pt"},
-{id:"tvi.tvi_internacional",name:"TVI Internacional",logo:"https://github.com/LITUATUI/M3UPT/raw/main/logos/TVI-Internacional.png",epg:"TVIInternacional.pt"},
-{id:"rtp.rtpafrica",name:"RTP África",logo:LOGO+"RTP-África.png",epg:"RTPAfrica.pt"},
-{id:"pt.canal11",name:"Canal 11",logo:LOGO+"Canal-11.png",epg:"Canal11.pt"},
-{id:"pt.portocanal",name:"Porto Canal",logo:LOGO+"Porto-Canal.png",epg:"PortoCanal.pt"}
+{id:"rtp.rtp1",name:"RTP 1",logo:LOGO+"RTP1.pt.png",epg:"RTP1.pt"},
+{id:"rtp.rtp2",name:"RTP 2",logo:LOGO+"RTP2.pt.png",epg:"RTP2.pt"},
+{id:"sic.sic",name:"SIC",logo:LOGO+"SIC.pt.png",epg:"SIC.pt"},
+{id:"tvi.tvi",name:"TVI",logo:LOGO+"TVI.pt.png",epg:"TVI.pt"},
+{id:"rtp.rtp3",name:"RTP 3",logo:LOGO+"RTPNoticias.pt.png",epg:"RTPNoticias.pt"},
+{id:"sic.sicnoticias",name:"SIC Notícias",logo:LOGO+"SICNoticias.pt.png",epg:"SICNoticias.pt"},
+{id:"tvi.cnn",name:"CNN Portugal",logo:LOGO+"CNNPortugal.pt.png",epg:"CNNPortugal.pt",featured:true},
+{id:"pt.euronews",name:"Euronews",logo:LOGO+"EuronewsPortuguese.fr.png",epg:"EuronewsPortuguese.fr"},
+{id:"rtp.rtpmemoria",name:"RTP Memória",logo:LOGO+"RTPMemoria.pt.png",epg:"RTPMemoria.pt"},
+{id:"tvi.tvi_ficcao",name:"TVI Ficção",logo:LOGO+"TVIFiccao.pt.png",epg:"TVIFiccao.pt"},
+{id:"tvi.tvi_direct",name:"TVI Reality",logo:LOGO+"TVIReality.pt.png",epg:"TVIReality.pt"},
+{id:"tvi.vmais",name:"V+",logo:LOGO+"VPlusTVI.pt.png",epg:"VPlusTVI.pt"},
+{id:"sic.sicreplay",name:"SIC Replay",logo:LOGO+"SICReplay.pt.png",epg:"SICReplay.pt"},
+{id:"sic.sicaltadefinicao",name:"SIC Alta Definição",logo:LOGO+"SICAltaDefinicao.pt.png",epg:"SICAltaDefinicao.pt"},
+{id:"rtp.rtpinternacional",name:"RTP Internacional",logo:LOGO+"RTPMundo.pt.png",epg:"RTPMundo.pt"},
+{id:"tvi.tvi_internacional",name:"TVI Internacional",logo:"LOGO+"TVIInternacional.pt.png"",epg:"TVIInternacional.pt"},
+{id:"rtp.rtpafrica",name:"RTP África",logo:LOGO+"RTPAfrica.pt.png",epg:"RTPAfrica.pt"},
+{id:"pt.canal11",name:"Canal 11",logo:LOGO+"Canal11.pt.png",epg:"Canal11.pt"},
+{id:"pt.portocanal",name:"Porto Canal",logo:LOGO+"PortoCanal.pt.png",epg:"PortoCanal.pt"}
 ];
 const $=id=>document.getElementById(id);let selected=CHANNELS.find(c=>c.featured),hls=null,requestNo=0,epgData=new Map(),addonType="tv";
 async function getJSON(url){const r=await fetch(url,{headers:{Accept:"application/json"}});if(!r.ok)throw Error("HTTP "+r.status+" — "+url);return r.json()}
