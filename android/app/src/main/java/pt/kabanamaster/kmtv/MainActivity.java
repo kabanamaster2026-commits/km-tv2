@@ -297,6 +297,8 @@ public class MainActivity extends Activity {
             }
             if (playerView != null) playerView.setVisibility(View.GONE);
             if (nativeExitButton != null) { root.removeView(nativeExitButton); nativeExitButton = null; }
+            if (nativeTapOverlay != null) { root.removeView(nativeTapOverlay); nativeTapOverlay = null; }
+            if (nativePreviewFade != null) { root.removeView(nativePreviewFade); nativePreviewFade = null; }
             if (webView != null) {
                 webView.setVisibility(View.VISIBLE);
                 webView.evaluateJavascript(
