@@ -22,7 +22,7 @@
    <div class="programme" id="heroProgramme"><span>GUIA DE PROGRAMAÇÃO</span><b id="heroNow">A consultar programação…</b><div class="hero-progress"><i id="heroProgress"></i></div><small id="heroNext">A seguir —</small></div>
    <div class="feature-actions"><button id="watchFeatured" class="watch-button">▶ <span>VER AGORA</span></button><span class="feature-hint">EMISSÃO EM DIRETO</span></div>
   </div>
-  <div class="feature-art"><div class="screen-glow"></div><div class="feature-channel-mark"><img id="featureMark" src="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/CNN-Portugal.png" alt=""></div><div class="feature-live">LIVE <i></i></div></div>
+  <div class="feature-art"><video id="featureVideo" class="feature-preview" muted autoplay playsinline></video><div class="screen-glow"></div><div class="feature-channel-mark"><img id="featureMark" src="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/CNN-Portugal.png" alt=""></div><div class="feature-live">LIVE <i></i></div></div>
  </section>
  <section class="channels-section">
   <div class="section-heading"><div><span class="section-overline">A TUA TELEVISÃO</span><h2>Todos os canais</h2></div><span class="channel-count" id="count">19 CANAIS</span></div>
@@ -38,7 +38,7 @@
 </div>
 <div class="player" id="player" hidden>
  <div class="player-top"><button id="back">← <span>VOLTAR</span></button><div class="player-channel"><img id="playerLogo" alt=""><b id="playingTitle">KM TV</b></div><span class="player-live"><i></i> DIRETO</span></div>
- <div class="video-stage"><video id="video" controls autoplay playsinline></video><div class="player-message" id="message"><i></i><b>A preparar emissão…</b><span></span></div></div>
+ <div class="video-stage"><video id="video" autoplay playsinline></video><div class="player-message" id="message"><i></i><b>A preparar emissão…</b><span></span></div></div>
  <div class="player-bottom"><span id="playStatus">A ligar ao canal</span><button id="retry">↻ TENTAR NOVAMENTE</button></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17"></script><script src="./app.js"></script>
