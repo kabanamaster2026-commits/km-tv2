@@ -1051,3 +1051,26 @@ main{padding-bottom:8px}
 /* Fullscreen web player: EXPAND/FILL, no letterboxing and no crop. */
 .player,.video-stage {position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#000!important;overflow:hidden!important}
 .video-stage video {display:block!important;width:100%!important;height:100%!important;object-fit:fill!important;background:#000!important}
+
+/* KM TV 1.6.1 — adaptive compact landscape tablet layout */
+@media screen and (orientation:landscape) and (min-width:600px) and (max-height:820px) {
+ html,body{min-height:100%;height:100%;overflow-x:hidden} body{min-height:100dvh}
+ .app-shell{min-height:100dvh;padding-left:clamp(16px,2.4vw,36px);padding-right:clamp(16px,2.4vw,36px)}
+ .topbar{height:clamp(42px,7.2vh,58px)!important;min-height:42px}
+ .brand{font-size:clamp(17px,2vw,22px);gap:8px}.brand img{width:clamp(27px,4vh,34px);height:clamp(27px,4vh,34px)}
+ main{padding-bottom:8px}
+ .feature{height:clamp(170px,31vh,245px)!important;min-height:0!important;max-height:245px!important;aspect-ratio:auto!important;margin:clamp(8px,1.8vh,15px) 0 clamp(8px,1.6vh,14px)!important}
+ .feature-content{width:58%!important;height:100%!important;padding:clamp(12px,2vh,22px) clamp(16px,2.4vw,30px)!important;justify-content:center!important}
+ .feature-channel-heading{gap:clamp(8px,1.2vw,14px)!important;margin-bottom:4px!important}.feature-channel-heading .feature-logo{width:clamp(52px,6vw,82px)!important;height:clamp(27px,4vh,38px)!important}.feature-channel-heading .feature-logo img{max-height:100%!important}.feature-channel-heading h1{font-size:clamp(20px,2.4vw,31px)!important}
+ .programme{display:block!important;max-width:80%!important;margin-top:3px!important}.programme>span{font-size:7px!important;margin-bottom:2px!important}.programme>b{font-size:clamp(9px,1.1vw,12px)!important;line-height:1.2!important}.hero-progress{margin:4px 0 3px!important}.programme small{font-size:9px!important}
+ .feature-art{max-width:none!important;width:61%!important;left:auto!important;right:0!important}
+ .channels-section{margin-top:0!important}.section-heading{margin-bottom:5px!important}.section-heading h2{font-size:clamp(14px,1.6vw,18px)!important}
+ .channel-rail{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:clamp(62px,10.2vh,82px)!important;gap:clamp(5px,.8vw,9px)!important;overflow:visible!important;padding:2px 2px 8px!important;scroll-snap-type:none!important}
+ .channel-card{display:flex!important;flex-direction:row!important;align-items:center!important;min-width:0!important;min-height:0!important;height:100%!important;flex:auto!important;border-radius:8px!important}
+ .channel-logo{flex:0 0 clamp(48px,7vw,76px)!important;width:clamp(48px,7vw,76px)!important;height:100%!important;background:transparent!important}.channel-logo img{max-width:80%!important;max-height:62%!important}.channel-logo:after{display:none!important}
+ .card-meta{min-width:0!important;padding:5px 6px!important}.card-name{font-size:clamp(9px,1vw,11px)!important;white-space:normal!important;line-height:1.12!important}.card-status{font-size:7px!important;margin-top:3px!important} footer{display:none!important}
+}
+@media screen and (orientation:landscape) and (min-width:600px) and (max-height:560px){
+ .topbar{height:38px!important;min-height:38px!important}.feature{height:clamp(135px,29vh,165px)!important;margin:5px 0 6px!important}.feature-content{padding:8px 14px!important}.programme{display:none!important}.channel-rail{grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:clamp(54px,10vh,62px)!important}.channel-logo{flex-basis:44px!important;width:44px!important}.card-status{display:none!important}
+}
+html{height:100%}
