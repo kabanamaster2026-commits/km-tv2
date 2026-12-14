@@ -40,6 +40,7 @@ public class MainActivity extends Activity {
     private View nativeExitButton;
     private View nativeTapOverlay;
     private View nativePreviewFade;
+    private String activeNativeChannel = "CNN Portugal";
     private View customView;
     private WebChromeClient.CustomViewCallback customViewCallback;
 
@@ -222,6 +223,7 @@ public class MainActivity extends Activity {
     }
 
     private void showNativePlayer(String url, String channel) {
+        activeNativeChannel = channel == null ? "CNN Portugal" : channel;
         Uri uri = Uri.parse(url);
         if (!("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))) return;
         runOnUiThread(() -> {
@@ -320,7 +322,7 @@ public class MainActivity extends Activity {
             if (webView != null) {
                 webView.setVisibility(View.VISIBLE);
                 webView.evaluateJavascript(
-                    "window.KMTVNativeClosed && window.KMTVNativeClosed();", null);
+                    "window.KMTVNativeClosed && window.KMTVNativeClosed(" + org.json.JSONObject.quote(activeNativeChannel) + ");", null);
             }
             getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
         });
