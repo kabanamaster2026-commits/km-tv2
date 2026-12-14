@@ -45,7 +45,7 @@ async function previewFeatured(c){
  const req=++previewRequest;
  try{
   const stream=await streamFor(c);if(req!==previewRequest)return;
-  const isHls=stream.type==="hls"||/\\.m3u8(?:$|[?#])/i.test(stream.url);
+  const isHls=stream.type==="hls"||/\.m3u8(?:$|[?#])/i.test(stream.url);
   v.muted=true;v.autoplay=true;v.playsInline=true;
   if(heroHls){heroHls.destroy();heroHls=null}
   v.pause();v.removeAttribute("src");v.load();
