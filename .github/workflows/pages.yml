@@ -36,6 +36,17 @@ jobs:
           try {
             const manifest = await get(base + "/manifest.json");
             console.log("MANIFEST_FULL", JSON.stringify(manifest));
+            const catalogUrl = base + "/catalog/tv/tv-pt.json";
+            try {
+              const catalog = await get(catalogUrl);
+              console.log("CATALOG", JSON.stringify(catalog).slice(0,10000));
+              for (const meta of (catalog.metas || [])) {
+                try {
+                  const stream = await get(base + "/stream/tv/" + encodeURIComponent(meta.id) + ".json");
+                  console.log("META_STREAM", meta.id, JSON.stringify(stream).slice(0,1600));
+                } catch (e) { console.log("META_STREAM_ERROR",meta.id,String(e)); }
+              }
+            } catch (e) { console.log("CATALOG_ERROR",String(e)); }
             const first = ids[0];
             const docs = ["https://tvs-de-portugal.fly.dev/docs","https://tvs-de-portugal.fly.dev/openapi.json","https://tvs-de-portugal.fly.dev/tv/manifest.json"];
             for (const url of docs) { try { const x=await get(url); console.log("DOC_OK",url,JSON.stringify(x).slice(0,2000)); } catch(e) { console.log("DOC_FAIL",url,String(e)); } }
