@@ -63,7 +63,7 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import { gunzipSync } from 'node:zlib';
-          const url = "https://m3u-edit.com/epg-source.php?file=PT1.xml.gz";
+          const url = "https://raw.githubusercontent.com/LITUATUI/M3UPT/main/EPG/epg-m3upt.xml.gz";
           try {
             const response = await fetch(url, {headers:{origin:"https://kabanamaster2026-commits.github.io"}, signal:AbortSignal.timeout(20000)});
             console.log("EPG_HTTP",response.status,"CORS",response.headers.get("access-control-allow-origin"),"TYPE",response.headers.get("content-type"));
@@ -76,7 +76,7 @@ jobs:
       - name: Download Portugal EPG for same-origin playback
         run: |
           mkdir -p epg
-          curl -fL --retry 3 --retry-delay 2 "https://m3u-edit.com/epg-source.php?file=PT1.xml.gz" -o epg/PT1.xml.gz
+          curl -fL --retry 3 --retry-delay 2 "https://raw.githubusercontent.com/LITUATUI/M3UPT/main/EPG/epg-m3upt.xml.gz" -o epg/PT1.xml.gz
           gzip -t epg/PT1.xml.gz
           ls -lh epg/PT1.xml.gz
       - name: Configure Pages
