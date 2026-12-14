@@ -817,3 +817,92 @@ main{padding-bottom:8px}
   .feature-live,.feature-channel-mark,.eyebrow{display:none!important}
   .channels-section{margin-top:8px!important}
 }
+
+
+/* KM TV 1.5.8 — CNN heading inline and seamless information-to-broadcast blend */
+@media (min-width:700px) and (orientation:landscape) {
+  .feature{
+    height:clamp(300px,46vh,390px)!important;
+    min-height:300px!important;
+    margin-bottom:0!important;
+    background:#04080f!important;
+  }
+  .feature-content{
+    width:55%!important;
+    max-width:55%!important;
+    padding-top:clamp(76px,10vh,104px)!important;
+    padding-bottom:24px!important;
+    z-index:5!important;
+  }
+  .feature-channel-heading{
+    display:flex!important;
+    align-items:center!important;
+    gap:16px!important;
+    min-height:58px;
+    margin:0 0 8px!important;
+  }
+  .feature-channel-heading .feature-logo{
+    display:flex!important;
+    flex:0 0 auto!important;
+    width:clamp(76px,8vw,112px)!important;
+    height:clamp(42px,6vh,58px)!important;
+    margin:0!important;
+    align-items:center!important;
+  }
+  .feature-channel-heading .feature-logo img{
+    display:block!important;
+    width:100%!important;
+    max-width:100%!important;
+    max-height:100%!important;
+    object-fit:contain!important;
+    object-position:left center!important;
+  }
+  .feature-channel-heading h1{
+    margin:0!important;
+    font-size:clamp(25px,2.7vw,39px)!important;
+    line-height:1.08!important;
+    white-space:nowrap;
+    letter-spacing:-1.3px!important;
+  }
+  .feature-art{
+    z-index:1!important;
+    top:0!important;right:0!important;bottom:0!important;left:auto!important;
+    width:auto!important;height:100%!important;
+    max-width:58%!important;
+    aspect-ratio:16/9!important;
+    border-radius:0 15px 15px 0!important;
+    overflow:hidden!important;
+    background:#02050a!important;
+  }
+  .feature-preview{
+    width:100%!important;height:100%!important;
+    object-fit:contain!important;
+    object-position:center center!important;
+    background:#02050a!important;
+  }
+  /* This overlay starts over the dark information panel and fades across the video edge. */
+  .feature:after{
+    content:""!important;
+    position:absolute!important;
+    z-index:3!important;
+    pointer-events:none!important;
+    top:0!important;bottom:0!important;
+    left:39%!important;width:34%!important;
+    background:linear-gradient(90deg,
+      rgba(4,8,15,1) 0%,
+      rgba(4,8,15,.97) 13%,
+      rgba(4,8,15,.82) 31%,
+      rgba(4,8,15,.53) 52%,
+      rgba(4,8,15,.22) 73%,
+      rgba(4,8,15,0) 100%)!important;
+  }
+  .feature-art:after{display:none!important}
+  .feature-live,.feature-channel-mark,.eyebrow{display:none!important}
+  .channels-section{margin-top:clamp(24px,4vh,38px)!important}
+}
+@media (max-width:699px){
+  .feature-channel-heading{display:flex!important;align-items:center!important;gap:8px!important;margin:0 0 7px!important}
+  .feature-channel-heading .feature-logo{display:flex!important;flex:0 0 auto!important;width:54px!important;height:27px!important;margin:0!important}
+  .feature-channel-heading .feature-logo img{max-width:100%!important;max-height:27px!important;object-fit:contain!important}
+  .feature-channel-heading h1{font-size:clamp(17px,4.5vw,24px)!important;margin:0!important;white-space:nowrap}
+}
