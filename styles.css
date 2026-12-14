@@ -250,3 +250,48 @@ button,.channel-card,.guide-card{touch-action:manipulation;-webkit-tap-highlight
  .channel-card{flex-basis:160px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* KM TV tablet — touch-first live experience, no TV remote chrome */
+.top-nav,.feature-actions,.feature-hint{display:none!important}
+.feature{aspect-ratio:16/9;min-height:0;height:auto;max-height:560px;cursor:pointer;transition:box-shadow .45s,border-color .45s;touch-action:manipulation}
+.feature.channel-changing{animation:featureArrive .52s cubic-bezier(.2,.8,.2,1)}
+@keyframes featureArrive{0%{opacity:.82;transform:scale(.992);filter:brightness(.72)}55%{opacity:1;transform:scale(1.004);filter:brightness(1.08)}100%{transform:scale(1);filter:brightness(1)}}
+.feature-content{width:58%;min-height:100%;pointer-events:none}
+.feature-content>*{pointer-events:none}
+.feature-art{left:auto;right:0;width:66%;height:100%;inset-block:0;cursor:pointer}
+.feature-art:after{background:linear-gradient(90deg,rgba(4,8,15,.99) 0%,rgba(4,8,15,.95) 18%,rgba(4,8,15,.78) 35%,rgba(4,8,15,.38) 57%,rgba(4,8,15,.08) 80%,transparent 100%),linear-gradient(0deg,rgba(2,5,10,.3),transparent 45%)}
+.feature-channel-mark{display:none!important}
+.feature-live{z-index:5}
+.programme{margin-top:16px}
+.programme>b{display:block;font-size:clamp(13px,1.3vw,17px);line-height:1.35}
+.programme small{display:block;margin-top:8px}
+.channel-card,.guide-card{transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .28s,box-shadow .28s,background .28s}
+.channel-card:active,.guide-card:active{transform:scale(.965)}
+.channel-card.selected{border-color:#39a4ff;box-shadow:0 0 0 1px #278cff55,0 12px 35px #167dff38}
+.guide-card{min-height:155px}
+.guide-section{margin-top:28px}
+.player{touch-action:manipulation}
+.video-stage{touch-action:manipulation}
+.video-stage video{touch-action:manipulation}
+.player-message{pointer-events:none}
+@media(min-width:700px){
+ .feature{max-height:min(56vw,560px)}
+ .feature-content{width:58%;padding:clamp(24px,3.2vw,48px)}
+ .feature h1{font-size:clamp(30px,3.5vw,52px)}
+}
+@media(max-width:699px){
+ .feature{aspect-ratio:16/9;max-height:none;margin:14px 0 22px}
+ .feature-content{width:72%;padding:12px}
+ .feature h1{font-size:clamp(18px,5vw,27px)}
+ .feature-logo{height:26px;margin:2px 0}
+ .feature-logo img{max-height:25px;max-width:112px}
+ .feature-content>p{font-size:10px;line-height:1.3;margin:4px 0}
+ .programme{display:block;margin-top:7px;max-width:88%}
+ .programme>span{font-size:7px;margin-bottom:3px}
+ .programme>b{font-size:9px;line-height:1.25}
+ .hero-progress{margin:5px 0 3px;height:2px}
+ .programme small{font-size:8px;margin-top:2px}
+ .feature-live{right:9px;top:9px;font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){.feature.channel-changing{animation:none!important}}
