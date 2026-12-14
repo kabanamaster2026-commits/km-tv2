@@ -155,7 +155,6 @@ public class MainActivity extends Activity {
                 player.play();
             } catch (Exception ignored) {
                 if (playerView != null) playerView.setVisibility(View.GONE);
-            if (nativeExitButton != null) { root.removeView(nativeExitButton); nativeExitButton = null; }
             }
         });
     }
@@ -272,6 +271,7 @@ public class MainActivity extends Activity {
                 player.clearMediaItems();
             }
             if (playerView != null) playerView.setVisibility(View.GONE);
+            if (nativeExitButton != null) { root.removeView(nativeExitButton); nativeExitButton = null; }
             if (webView != null) {
                 webView.setVisibility(View.VISIBLE);
                 webView.evaluateJavascript(
