@@ -37,7 +37,8 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ExoPlayer player;
     private PlayerView playerView;
-    private View nativeExitButton;\n    private View nativeTapOverlay;
+    private View nativeExitButton;
+    private View nativeTapOverlay;
     private View customView;
     private WebChromeClient.CustomViewCallback customViewCallback;
 
@@ -142,7 +143,9 @@ public class MainActivity extends Activity {
                 playerView.setUseController(false);
                 playerView.setControllerAutoShow(false);
                 playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT);
-                playerView.setShutterBackgroundColor(Color.TRANSPARENT);\n                playerView.setClickable(false);\n                playerView.setFocusable(false);
+                playerView.setShutterBackgroundColor(Color.TRANSPARENT);
+                playerView.setClickable(false);
+                playerView.setFocusable(false);
                 playerView.setPlayer(player);
                 FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
                     Math.max(1, Math.round(width)), Math.max(1, Math.round(height)));
@@ -310,6 +313,17 @@ public class MainActivity extends Activity {
         public void preview(String url, float left, float top, float width, float height) {
             if (url == null || url.length() > 4096) return;
             showNativePreview(url, left, top, width, height);
+        }
+
+        @JavascriptInterface
+        public void stopPreview() {
+            runOnUiThread(() -> {
+                if (player != null && playerView != null && playerView.getVisibility() == View.VISIBLE && webView.getVisibility() == View.VISIBLE) {
+                    player.stop();
+                    player.clearMediaItems();
+                    playerView.setVisibility(View.GONE);
+                }
+            });
         }
 
         @JavascriptInterface
