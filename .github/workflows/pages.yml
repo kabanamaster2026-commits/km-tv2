@@ -28,56 +28,31 @@ jobs:
           const ids = ["rtp.rtp1","rtp.rtp2","sic.sic","tvi.tvi","rtp.rtp3","sic.sicnoticias","tvi.cnn","pt.euronews","rtp.rtpmemoria","tvi.tvi_ficcao","tvi.tvi_direct","tvi.vmais","sic.sicreplay","sic.sicaltadefinicao","rtp.rtpinternacional","tvi.tvi_internacional","rtp.rtpafrica","pt.canal11","pt.portocanal"];
           const base = "https://tvs-de-portugal.fly.dev/tv/" + ids.join(",");
           const get = async (url) => {
-            const response = await fetch(url, {headers:{accept:"application/json"}, signal:AbortSignal.timeout(20000)});
+            const response = await fetch(url, {headers:{accept:"application/json"}, signal:AbortSignal.timeout(15000)});
             const body = await response.text();
-            if (!response.ok) throw new Error("HTTP " + response.status + " " + url + " :: " + body.slice(0,180));
+            if (!response.ok) throw new Error("HTTP " + response.status + " " + url + " :: " + body.slice(0,120));
             return JSON.parse(body);
           };
           try {
             const manifest = await get(base + "/manifest.json");
-            console.log("MANIFEST_FULL", JSON.stringify(manifest));
-            const catalogUrl = base + "/catalog/tv/tv-pt.json";
-            try {
-              const catalog = await get(catalogUrl);
-              console.log("CATALOG", JSON.stringify(catalog).slice(0,10000));
-              for (const meta of (catalog.metas || [])) {
-                try {
-                  const stream = await get(base + "/stream/tv/" + encodeURIComponent(meta.id) + ".json");
-                  console.log("META_STREAM", meta.id, JSON.stringify(stream).slice(0,1600));
-                } catch (e) { console.log("META_STREAM_ERROR",meta.id,String(e)); }
-              }
-            } catch (e) { console.log("CATALOG_ERROR",String(e)); }
-            const first = ids[0];
-            const docs = ["https://tvs-de-portugal.fly.dev/docs","https://tvs-de-portugal.fly.dev/openapi.json","https://tvs-de-portugal.fly.dev/tv/manifest.json"];
-            for (const url of docs) { try { const x=await get(url); console.log("DOC_OK",url,JSON.stringify(x).slice(0,2000)); } catch(e) { console.log("DOC_FAIL",url,String(e)); } }
-            const suffix = first.split(".").pop();
-            const routes = [
-              base + "/stream/tv/" + suffix + ".json",
-              base + "/stream/tv/" + first + ".json",
-              "https://tvs-de-portugal.fly.dev/tv/stream/tv/" + first + ".json",
-              "https://tvs-de-portugal.fly.dev/tv/stream/tv/" + suffix + ".json",
-              base + "/meta/tv/" + first + ".json",
-              base + "/meta/tv/" + suffix + ".json"
-            ];
-            for (const url of routes) { try { const x=await get(url); console.log("ALT_ROUTE_OK",url,JSON.stringify(x).slice(0,1500)); } catch(e) { console.log("ALT_ROUTE_FAIL",url,String(e)); } }
-            const candidates = [
-              "https://tvs-de-portugal.fly.dev/stream/tv/" + first + ".json",
-              "https://tvs-de-portugal.fly.dev/tv/" + first + "/stream/tv/" + first + ".json",
-              "https://tvs-de-portugal.fly.dev/tv/" + ids.join(",") + "/stream/tv/" + first + ".json",
-              "https://tvs-de-portugal.fly.dev/tv/" + ids.join(",") + "/stream/" + first + ".json"
-            ];
-            for (const url of candidates) {
-              try { const data = await get(url); console.log("ROUTE_OK", url, JSON.stringify(data).slice(0,900)); }
-              catch (e) { console.log("ROUTE_FAIL", url, String(e)); }
-            }
-            for (const id of ids) {
+            console.log("MANIFEST",JSON.stringify(manifest));
+            const prefix = (manifest.idPrefixes || [])[0] || "";
+            const catalogId = manifest.catalogs?.find(c=>c.type==="tv")?.id;
+            if (catalogId) {
               try {
-                const data = await get(base + "/stream/tv/" + encodeURIComponent(id) + ".json");
-                const streams = (data.streams || []).filter(s => s.url);
-                console.log("CHANNEL", id, "streams="+streams.length, streams.map(s => ({type:s.type,url:s.url,behaviorHints:s.behaviorHints})));
-              } catch (e) { console.log("CHANNEL_ERROR", id, String(e)); }
+                const catalog = await get(base + "/catalog/tv/" + catalogId + ".json");
+                console.log("CATALOG_META",JSON.stringify((catalog.metas||[]).map(m=>({id:m.id,name:m.name,type:m.type}))));
+              } catch(e) { console.log("CATALOG_ERROR",String(e)); }
             }
-          } catch (e) { console.error("ADDON_PROBE_FAILED", String(e)); process.exitCode = 1; }
+            const results = await Promise.all(ids.map(async id => {
+              const streamId = prefix + id;
+              try {
+                const data = await get(base + "/stream/tv/" + encodeURIComponent(streamId) + ".json");
+                return {id,streamId,count:(data.streams||[]).length,streams:(data.streams||[]).map(s=>({type:s.type,url:s.url}))};
+              } catch(e) { return {id,streamId,error:String(e)}; }
+            }));
+            for (const result of results) console.log("STREAM_RESULT",JSON.stringify(result));
+          } catch(e) { console.error("ADDON_PROBE_FAILED",String(e)); process.exitCode=1; }
           NODE
       - name: Configure Pages
         uses: actions/configure-pages@v5
