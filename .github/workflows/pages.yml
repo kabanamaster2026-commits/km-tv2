@@ -36,6 +36,17 @@ jobs:
           try {
             const manifest = await get(base + "/manifest.json");
             console.log("MANIFEST", JSON.stringify({name:manifest.name,types:manifest.types,resources:manifest.resources}));
+            const first = ids[0];
+            const candidates = [
+              "https://tvs-de-portugal.fly.dev/stream/tv/" + first + ".json",
+              "https://tvs-de-portugal.fly.dev/tv/" + first + "/stream/tv/" + first + ".json",
+              "https://tvs-de-portugal.fly.dev/tv/" + ids.join(",") + "/stream/tv/" + first + ".json",
+              "https://tvs-de-portugal.fly.dev/tv/" + ids.join(",") + "/stream/" + first + ".json"
+            ];
+            for (const url of candidates) {
+              try { const data = await get(url); console.log("ROUTE_OK", url, JSON.stringify(data).slice(0,900)); }
+              catch (e) { console.log("ROUTE_FAIL", url, String(e)); }
+            }
             for (const id of ids) {
               try {
                 const data = await get(base + "/stream/tv/" + encodeURIComponent(id) + ".json");
