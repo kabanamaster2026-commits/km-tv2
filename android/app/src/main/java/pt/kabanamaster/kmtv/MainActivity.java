@@ -161,7 +161,7 @@ public class MainActivity extends Activity {
                 playerView.setUseTextureView(true);
                 playerView.setClickable(false);
                 playerView.setFocusable(false);
-                playerView.setOnTouchListener((view, event) -> true);
+                playerView.setOnTouchListener((view, event) -> false);
                 playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT);
                 playerView.setShutterBackgroundColor(Color.TRANSPARENT);
                 playerView.setClickable(false);
