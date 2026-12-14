@@ -692,3 +692,50 @@ main{padding-bottom:8px}
 
 /* Native and browser fullscreen: preserve the broadcast aspect ratio */
 .video-stage video{object-fit:contain!important;background:#000}
+
+
+/* KM TV 1.5.6 — CNN feed: preserve complete 16:9 picture, fade only on its left edge */
+@media (orientation:landscape) and (min-width:700px) {
+  .feature { position:relative!important; overflow:hidden!important; }
+  .feature-art {
+    position:absolute!important;
+    top:0!important; bottom:0!important; right:0!important; left:auto!important;
+    height:100%!important;
+    width:auto!important;
+    max-width:66%!important;
+    aspect-ratio:16 / 9!important;
+    border-radius:0 13px 13px 0!important;
+    overflow:hidden!important;
+    background:#02050a!important;
+    opacity:1!important;
+  }
+  .feature-preview {
+    position:absolute!important; inset:0!important;
+    width:100%!important; height:100%!important;
+    object-fit:contain!important;
+    object-position:center center!important;
+    background:#02050a!important;
+  }
+  .feature-art:after {
+    content:""!important; position:absolute!important; inset:0!important;
+    pointer-events:none!important; z-index:3!important;
+    background:linear-gradient(90deg,
+      rgba(4,8,15,.98) 0%,
+      rgba(4,8,15,.90) 12%,
+      rgba(4,8,15,.70) 26%,
+      rgba(4,8,15,.38) 43%,
+      rgba(4,8,15,.12) 62%,
+      rgba(4,8,15,0) 82%)!important;
+  }
+  .feature-content { width:52%!important; max-width:52%!important; z-index:4!important; }
+}
+@media (orientation:landscape) and (min-width:700px) and (max-height:620px) {
+  .feature-art { max-width:64%!important; }
+}
+@media (max-width:699px) {
+  .feature-art { inset:0!important; width:100%!important; height:100%!important; max-width:none!important; }
+  .feature-preview { object-fit:contain!important; object-position:center!important; }
+  .feature-art:after {
+    background:linear-gradient(90deg,rgba(4,8,15,.98) 0%,rgba(4,8,15,.88) 25%,rgba(4,8,15,.48) 55%,rgba(4,8,15,.08) 82%,transparent 100%)!important;
+  }
+}
