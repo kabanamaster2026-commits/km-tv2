@@ -181,7 +181,10 @@ public class MainActivity extends Activity {
         Map<String, String> headers = new HashMap<>();
         String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
         String name = channel == null ? "" : channel.toLowerCase();
-        if (name.contains("cnn")) {\n            headers.put("Referer", "https://cnnportugal.iol.pt/");\n            headers.put("Origin", "https://cnnportugal.iol.pt");\n        } else if (host.contains("rtp.pt") || host.contains("rtpplay.pt") || name.startsWith("rtp")) {
+        if (name.contains("cnn")) {
+            headers.put("Referer", "https://cnnportugal.iol.pt/");
+            headers.put("Origin", "https://cnnportugal.iol.pt");
+        } else if (host.contains("rtp.pt") || host.contains("rtpplay.pt") || name.startsWith("rtp")) {
             headers.put("Referer", "https://www.rtp.pt/");
             headers.put("Origin", "https://www.rtp.pt");
         } else if (host.contains("impresa.pt") || host.contains("okast.tv") || host.contains("sic.pt") || name.startsWith("sic")) {
