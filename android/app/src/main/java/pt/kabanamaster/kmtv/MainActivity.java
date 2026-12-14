@@ -151,8 +151,12 @@ public class MainActivity extends Activity {
                 player.addListener(new Player.Listener() {
                     @Override public void onPlayerError(androidx.media3.common.PlaybackException error) {
                         String message = error.getErrorCodeName();
-                        if (webView != null) webView.post(() -> webView.evaluateJavascript(
-                            "window.KMTVNativeError && window.KMTVNativeError(" + org.json.JSONObject.quote(message) + ");", null));
+                        if (playerView != null) playerView.setVisibility(View.GONE);
+                        if (webView != null) {
+                            webView.setVisibility(View.VISIBLE);
+                            webView.post(() -> webView.evaluateJavascript(
+                                "window.KMTVNativeError && window.KMTVNativeError(" + org.json.JSONObject.quote(message) + ");", null));
+                        }
                     }
                 });
                 playerView = new PlayerView(this);
