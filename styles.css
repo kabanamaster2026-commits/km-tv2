@@ -85,10 +85,10 @@ main{padding-bottom:30px}.feature{position:relative;min-height:450px;margin:34px
 /* Featured live picture: true 16:9 window with a left-side text fade */
 .feature{
  position:relative;
- aspect-ratio:16/9;
+ aspect-ratio:2.8/1;
  min-height:0;
  height:auto;
- max-height: min(42vw, 560px);
+ max-height: min(36vw, 460px);
  overflow:hidden;
  isolation:isolate;
 }
@@ -155,7 +155,7 @@ main{padding-bottom:30px}.feature{position:relative;min-height:450px;margin:34px
 @media(max-width:600px){
  .feature{aspect-ratio:16/9;min-height:0;max-height:none;margin:14px 0 22px}
  .feature-content{width:68%;padding:14px 12px}
- .feature-art{width:72%;left:auto;right:0;inset-block:0;opacity:1}
+ .feature-art{width:100%;left:0;right:0;inset-block:0;opacity:1}
  .feature h1{font-size:clamp(19px,5vw,27px)}
  .feature-logo{height:27px;margin:3px 0}
  .feature-logo img{max-height:27px;max-width:110px}
