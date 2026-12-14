@@ -37,7 +37,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ExoPlayer player;
     private PlayerView playerView;
-    private View nativeExitButton;
+    private View nativeExitButton;\n    private View nativeTapOverlay;
     private View customView;
     private WebChromeClient.CustomViewCallback customViewCallback;
 
@@ -142,7 +142,7 @@ public class MainActivity extends Activity {
                 playerView.setUseController(false);
                 playerView.setControllerAutoShow(false);
                 playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT);
-                playerView.setShutterBackgroundColor(Color.TRANSPARENT);
+                playerView.setShutterBackgroundColor(Color.TRANSPARENT);\n                playerView.setClickable(false);\n                playerView.setFocusable(false);
                 playerView.setPlayer(player);
                 FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
                     Math.max(1, Math.round(width)), Math.max(1, Math.round(height)));
@@ -231,6 +231,12 @@ public class MainActivity extends Activity {
                 playerView.setPlayer(player);
                 root.addView(playerView, new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+                View tapToReturn = new View(this);
+                tapToReturn.setBackgroundColor(Color.TRANSPARENT);
+                tapToReturn.setOnClickListener(v -> closeNativePlayer());
+                root.addView(tapToReturn, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+                nativeTapOverlay = tapToReturn;
                 TextView exit = new TextView(this);
                 exit.setText("‹   VOLTAR");
                 exit.setTextColor(Color.WHITE);
