@@ -179,32 +179,36 @@ public class MainActivity extends Activity {
                 playerView.setClickable(false);
                 playerView.setFocusable(false);
                 playerView.setPlayer(player);
+                // Keep the live video aligned to the right, matching the web preview.
+                // The blue feature background occupies the left 20% of the card.
+                float videoLeft = left + (width * 0.20f);
+                float videoWidth = width * 0.80f;
                 FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-                    Math.max(1, Math.round(width)), Math.max(1, Math.round(height)));
-                params.leftMargin = Math.round(left);
+                    Math.max(1, Math.round(videoWidth)), Math.max(1, Math.round(height)));
+                params.leftMargin = Math.round(videoLeft);
                 params.topMargin = Math.round(top);
                 root.addView(playerView, params);
                 View fade = new View(this);
                 fade.setClickable(false);
                 fade.setFocusable(false);
                 int[] fadeColors = new int[] {
-                    Color.argb(250, 11, 34, 56),
-                    Color.argb(238, 11, 34, 56),
-                    Color.argb(205, 11, 34, 56),
-                    Color.argb(148, 11, 34, 56),
-                    Color.argb(78, 11, 34, 56),
-                    Color.argb(22, 11, 34, 56),
+                    Color.argb(248, 11, 34, 56),
+                    Color.argb(230, 11, 34, 56),
+                    Color.argb(190, 11, 34, 56),
+                    Color.argb(132, 11, 34, 56),
+                    Color.argb(65, 11, 34, 56),
+                    Color.argb(16, 11, 34, 56),
                     Color.TRANSPARENT,
                     Color.TRANSPARENT
                 };
                 GradientDrawable fadeDrawable = new GradientDrawable(
                     GradientDrawable.Orientation.LEFT_RIGHT, fadeColors);
                 fadeDrawable.setColors(fadeColors,
-                    new float[] { 0f, 0.08f, 0.18f, 0.30f, 0.42f, 0.54f, 0.64f, 1f });
+                    new float[] { 0f, 0.07f, 0.16f, 0.27f, 0.38f, 0.47f, 0.53f, 1f });
                 fade.setBackground(fadeDrawable);
                 FrameLayout.LayoutParams fadeParams = new FrameLayout.LayoutParams(
-                    Math.max(1, Math.round(width)), Math.max(1, Math.round(height)));
-                fadeParams.leftMargin = Math.round(left);
+                    Math.max(1, Math.round(videoWidth)), Math.max(1, Math.round(height)));
+                fadeParams.leftMargin = Math.round(videoLeft);
                 fadeParams.topMargin = Math.round(top);
                 root.addView(fade, fadeParams);
                 nativePreviewFade = fade;
