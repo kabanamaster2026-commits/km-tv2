@@ -7,29 +7,22 @@
 </head>
 <body>
 <div class="app-shell">
-<header class="topbar">
- <a class="brand" href="#" aria-label="KM TV"><img src="./icon.svg" alt=""><span>KM TV</span></a>
- 
- <div class="top-right"><time id="clock">--:--</time></div>
-</header>
 <main>
- <section class="feature" id="feature">
-  <div class="feature-backdrop"></div><div class="feature-content">
-   
+ <section class="feature" id="feature" aria-label="Destaque em direto">
+  <div class="feature-backdrop"></div>
+  <div class="feature-content">
+   <div class="feature-brand"><img src="./icon.svg" alt=""><span>KM TV</span></div>
    <div class="feature-channel-heading"><img class="feature-logo" id="heroLogo" src="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/CNN-Portugal.png" alt="CNN Portugal"><h1 id="heroTitle">CNN Portugal</h1></div>
    <div class="programme" id="featuredProgramme"><span>PROGRAMAÇÃO</span><b>A carregar programação…</b></div>
-
-   
-   
   </div>
+  <time id="clock" class="feature-clock">--:--</time>
   <div class="feature-art"><video id="featureVideo" class="feature-preview" autoplay playsinline></video><div class="screen-glow"></div><div class="feature-channel-mark"><img id="featureMark" src="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/CNN-Portugal.png" alt=""></div></div>
  </section>
  <section class="channels-section">
   <div class="section-heading"><div><h2>Canais</h2></div></div>
   <div class="channel-rail" id="channels" aria-label="Canais de televisão"></div>
  </section>
- </main>
-
+</main>
 </div>
 <div class="player" id="player" hidden>
  <div class="player-top"><button id="back">← <span>VOLTAR</span></button><div class="player-channel"><img id="playerLogo" alt=""><b id="playingTitle">KM TV</b></div><span class="player-live"><i></i> DIRETO</span></div>
