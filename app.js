@@ -1,9 +1,8 @@
-const ADDON="https://tvs-de-portugal.fly.dev/tv/rtp.rtp1,rtp.rtp2,sic.sic,tvi.tvi,rtp.rtp3,sic.sicnoticias,tvi.cnn,pt.euronews,rtp.rtpmemoria,tvi.tvi_ficcao,tvi.tvi_direct,tvi.vmais,sic.sicreplay,sic.sicaltadefinicao,rtp.rtpinternacional,tvi.tvi_internacional,rtp.rtpafrica,pt.canal11,pt.portocanal/manifest.json";
+const ADDON="https://tvs-de-portugal.fly.dev/tv/rtp.rtp1,sic.sic,tvi.tvi,rtp.rtp3,sic.sicnoticias,tvi.cnn,pt.euronews,rtp.rtpmemoria,tvi.tvi_ficcao,tvi.tvi_direct,tvi.vmais,sic.sicreplay,sic.sicaltadefinicao,rtp.rtpinternacional,tvi.tvi_internacional,rtp.rtpafrica,pt.canal11,pt.portocanal/manifest.json";
 const ADDON_BASE=ADDON.replace(/\/manifest\.json(?:\?.*)?$/,"");
 const LOGO="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/";
 const CHANNELS=[
 {id:"rtp.rtp1",name:"RTP 1",logo:LOGO+"RTP1.pt.png",epg:"RTP1.pt"},
-{id:"rtp.rtp2",name:"RTP 2",logo:LOGO+"RTP2.pt.png",epg:"RTP2.pt"},
 {id:"sic.sic",name:"SIC",logo:LOGO+"SIC.pt.png",epg:"SIC.pt"},
 {id:"tvi.tvi",name:"TVI",logo:LOGO+"TVI.pt.png",epg:"TVI.pt"},
 {id:"rtp.rtp3",name:"RTP 3",logo:LOGO+"RTPNoticias.pt.png",epg:"RTPNoticias.pt"},
