@@ -224,6 +224,24 @@ public class MainActivity extends Activity {
                 fadeParams.topMargin = Math.round(top);
                 root.addView(fade, fadeParams);
                 nativePreviewFade = fade;
+
+                // Fine blue outline around the CNN preview, kept within the video bounds.
+                View videoOutline = new View(this);
+                videoOutline.setClickable(false);
+                videoOutline.setFocusable(false);
+                GradientDrawable outlineDrawable = new GradientDrawable();
+                outlineDrawable.setColor(Color.TRANSPARENT);
+                outlineDrawable.setCornerRadius(10f * getResources().getDisplayMetrics().density);
+                outlineDrawable.setStroke(
+                    Math.max(1, Math.round(1.5f * getResources().getDisplayMetrics().density)),
+                    Color.argb(210, 89, 166, 255));
+                videoOutline.setBackground(outlineDrawable);
+                FrameLayout.LayoutParams outlineParams = new FrameLayout.LayoutParams(
+                    Math.max(1, Math.round(videoWidth)), Math.max(1, Math.round(height)));
+                outlineParams.leftMargin = Math.round(videoLeft);
+                outlineParams.topMargin = Math.round(top);
+                root.addView(videoOutline, outlineParams);
+
                 webView.setVisibility(View.VISIBLE);
                 player.setMediaItem(MediaItem.fromUri(uri));
                 player.prepare();
