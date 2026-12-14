@@ -54,7 +54,7 @@ async function checkAddon(){
   if(!catalogInfo)throw Error("O addon não publicou catálogo de TV.");
   const catalog=await getJSON(ADDON_BASE+"/catalog/"+encodeURIComponent(addonType)+"/"+encodeURIComponent(catalogInfo.id)+".json");
   const metas=catalog.metas||[];
-  const aliases={"RTP 1":["RTP1"],"RTP 2":["RTP2"],"RTP 3":["RTP Notícias"],"Euronews":["Euronews PT"],"Canal 11":["Canal 11 Internacional"]};
+  const aliases={"RTP 1":["RTP1"],"RTP 3":["RTP Notícias"],"Euronews":["Euronews PT"],"Canal 11":["Canal 11 Internacional"]};
   const norm=v=>(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
   for(const channel of CHANNELS){
    const suffix=channel.id.replace(/\./g,":");
