@@ -21,6 +21,30 @@ jobs:
         uses: actions/checkout@v4
       - name: Validate JavaScript
         run: node --check app.js
+      - name: Probe TV addon endpoints
+        continue-on-error: true
+        run: |
+          node --input-type=module <<'NODE'
+          const ids = ["rtp.rtp1","rtp.rtp2","sic.sic","tvi.tvi","rtp.rtp3","sic.sicnoticias","tvi.cnn","pt.euronews","rtp.rtpmemoria","tvi.tvi_ficcao","tvi.tvi_direct","tvi.vmais","sic.sicreplay","sic.sicaltadefinicao","rtp.rtpinternacional","tvi.tvi_internacional","rtp.rtpafrica","pt.canal11","pt.portocanal"];
+          const base = "https://tvs-de-portugal.fly.dev/tv/" + ids.join(",");
+          const get = async (url) => {
+            const response = await fetch(url, {headers:{accept:"application/json"}, signal:AbortSignal.timeout(20000)});
+            const body = await response.text();
+            if (!response.ok) throw new Error("HTTP " + response.status + " " + url + " :: " + body.slice(0,180));
+            return JSON.parse(body);
+          };
+          try {
+            const manifest = await get(base + "/manifest.json");
+            console.log("MANIFEST", JSON.stringify({name:manifest.name,types:manifest.types,resources:manifest.resources}));
+            for (const id of ids) {
+              try {
+                const data = await get(base + "/stream/tv/" + encodeURIComponent(id) + ".json");
+                const streams = (data.streams || []).filter(s => s.url);
+                console.log("CHANNEL", id, "streams="+streams.length, streams.map(s => ({type:s.type,url:s.url,behaviorHints:s.behaviorHints})));
+              } catch (e) { console.log("CHANNEL_ERROR", id, String(e)); }
+            }
+          } catch (e) { console.error("ADDON_PROBE_FAILED", String(e)); process.exitCode = 1; }
+          NODE
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
