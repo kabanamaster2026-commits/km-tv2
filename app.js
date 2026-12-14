@@ -52,7 +52,7 @@ async function loadEPG(){
    }catch(e){lastError=e;console.warn("EPG source:",url,e.message)}
   }
   if(!doc)throw lastError||Error("Sem fonte EPG disponível");
-  const norm=v=>(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  const norm=v=>(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
   const aliases={"RTP 1":["RTP1","RTP 1 HD"],"RTP 2":["RTP2","RTP 2 HD"],"RTP 3":["RTP Notícias","RTP3"],"SIC Notícias":["SIC Noticias"],"CNN Portugal":["CNN Portugal HD","CNN PT"],"Euronews":["Euronews PT","Euronews Portuguese"],"TVI Ficção":["TVI Ficcao"],"TVI Reality":["TVI Direct","TVI Reality"],"V+":["V+ TVI","VPlusTVI"],"RTP Internacional":["RTP Mundo"],"Canal 11":["Canal 11 HD"]};
   const channelKeys=new Map();
   for(const c of CHANNELS)[c.epg,c.name,c.id,c.id.split(".").pop(),...(aliases[c.name]||[])].forEach(v=>{const k=norm(v);if(k)channelKeys.set(k,c.epg)});
