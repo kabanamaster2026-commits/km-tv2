@@ -132,7 +132,7 @@ public class MainActivity extends Activity {
                 playerView = new PlayerView(this);
                 playerView.setUseController(false);
                 playerView.setControllerAutoShow(false);
-                playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_ZOOM);
+                playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT);
                 playerView.setShutterBackgroundColor(Color.TRANSPARENT);
                 playerView.setPlayer(player);
                 FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
