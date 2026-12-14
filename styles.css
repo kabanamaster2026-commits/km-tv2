@@ -906,3 +906,74 @@ main{padding-bottom:8px}
   .feature-channel-heading .feature-logo img{max-width:100%!important;max-height:27px!important;object-fit:contain!important}
   .feature-channel-heading h1{font-size:clamp(17px,4.5vw,24px)!important;margin:0!important;white-space:nowrap}
 }
+
+
+/* KM TV 1.5.9 — blend the CNN picture into the blue information panel */
+@media (min-width:700px) and (orientation:landscape) {
+  .feature{
+    background:
+      radial-gradient(ellipse at 42% 52%,rgba(27,111,177,.42) 0%,rgba(15,62,105,.24) 36%,transparent 70%),
+      linear-gradient(110deg,#0b2038 0%,#102d49 42%,#0a1a2b 73%,#050b13 100%)!important;
+  }
+  .feature-backdrop{
+    background:
+      radial-gradient(ellipse at 42% 52%,rgba(38,137,205,.30),transparent 58%),
+      linear-gradient(90deg,rgba(10,31,53,.28),rgba(7,18,31,.08) 68%,transparent)!important;
+  }
+  .feature-art{
+    width:58%!important;
+    max-width:none!important;
+    height:100%!important;
+    aspect-ratio:auto!important;
+    background:transparent!important;
+    border-radius:0 15px 15px 0!important;
+  }
+  .feature-preview{
+    width:100%!important;height:100%!important;
+    object-fit:contain!important;
+    object-position:center right!important;
+    background:transparent!important;
+  }
+  /* A continuous blue-to-transparent veil overlaps the video, not a black divider. */
+  .feature:after{
+    left:34%!important;
+    width:38%!important;
+    background:linear-gradient(90deg,
+      rgba(13,43,70,.98) 0%,
+      rgba(17,58,91,.94) 18%,
+      rgba(20,77,117,.78) 38%,
+      rgba(20,89,132,.48) 58%,
+      rgba(15,87,130,.20) 78%,
+      rgba(8,45,73,0) 100%)!important;
+  }
+  .feature-art:after{display:none!important}
+  .feature-channel-heading{gap:13px!important}
+  .feature-channel-heading img.feature-logo{
+    display:block!important;
+    flex:0 0 auto!important;
+    width:auto!important;
+    height:auto!important;
+    max-width:76px!important;
+    max-height:48px!important;
+    object-fit:contain!important;
+    object-position:center!important;
+    margin:0!important;
+  }
+}
+@media (max-width:699px){
+  .feature{
+    background:radial-gradient(ellipse at 42% 55%,rgba(25,106,166,.38),transparent 68%),linear-gradient(110deg,#0b2038,#081522)!important;
+  }
+  .feature-art{
+    width:58%!important;max-width:none!important;
+    background:transparent!important;
+  }
+  .feature-preview{object-fit:contain!important;background:transparent!important}
+  .feature-art:after{
+    background:linear-gradient(90deg,rgba(13,43,70,.98),rgba(17,58,91,.82) 24%,rgba(20,77,117,.45) 52%,rgba(8,45,73,0) 100%)!important;
+  }
+  .feature-channel-heading img.feature-logo{
+    width:auto!important;height:auto!important;max-width:48px!important;max-height:27px!important;
+    flex:0 0 auto!important;object-fit:contain!important;
+  }
+}
