@@ -7,8 +7,8 @@ body{overflow:hidden;-webkit-tap-highlight-color:transparent}
 main{width:100%;height:100%;min-height:0;display:flex;flex-direction:column;gap:clamp(10px,1.8vh,18px)}
 .feature{position:relative;isolation:isolate;flex:0 0 61%;min-height:0;width:100%;overflow:hidden;border:1px solid #ffffff19;border-radius:clamp(14px,1.8vw,22px);background:linear-gradient(110deg,#0b1725,#102b40);box-shadow:0 18px 60px #0008;cursor:pointer}
 .feature-art{position:absolute;inset:0;width:100%;height:100%;z-index:0;overflow:hidden}
-.feature-preview{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center;background:#02050a}
-.feature-backdrop{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#07101dfc 0%,#091827f2 20%,#0a1a2bc9 34%,#0b1c2b70 49%,#06101c12 67%,transparent 82%)}
+.feature-preview{position:absolute;inset:0 0 0 auto;width:80%;height:100%;display:block;object-fit:contain;object-position:right center;background:transparent}
+.feature-backdrop{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#07101dfc 0%,#091827f5 22%,#0a1a2bdc 37%,#0b1c2b9c 50%,#06101c35 63%,transparent 76%)}
 .feature:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(0deg,#02050a40,transparent 38%)}
 .feature-content{position:absolute;inset:0 auto 0 0;z-index:4;width:59%;height:100%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:clamp(20px,3.4vw,54px);pointer-events:none}
 .feature-brand{position:absolute;top:clamp(17px,3vh,32px);left:clamp(20px,3.4vw,54px);display:flex;align-items:center;gap:10px;color:#fff;font-size:clamp(20px,2.4vw,30px);font-weight:900;letter-spacing:-1.1px;text-shadow:0 3px 18px #0009}
