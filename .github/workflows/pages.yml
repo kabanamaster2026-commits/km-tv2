@@ -66,7 +66,7 @@ jobs:
             const response = await fetch(url, {headers:{origin:"https://kabanamaster2026-commits.github.io"}, signal:AbortSignal.timeout(20000)});
             console.log("EPG_HTTP",response.status,"CORS",response.headers.get("access-control-allow-origin"),"TYPE",response.headers.get("content-type"));
             const xml = gunzipSync(Buffer.from(await response.arrayBuffer())).toString("utf8");
-            const ids = [...xml.matchAll(/<channel\\s+id=["']([^"']+)/g)].map(x=>x[1]);
+            const ids = [...xml.matchAll(/<channel\s+id=["']([^"']+)/g)].map(x=>x[1]);
             console.log("EPG_CHANNELS",ids.length,"SAMPLE",ids.filter(x=>/cnn|rtp1|sic/i.test(x)).slice(0,20));
             if (!response.ok || !ids.length) throw new Error("Feed XMLTV sem canais válidos");
           } catch (error) { console.error("EPG_PROBE_FAILED",String(error)); process.exitCode=1; }
