@@ -123,7 +123,7 @@ public class MainActivity extends Activity {
         );
     }
 
-    private void showNativePreview(String url, float left, float top, float width, float height) {
+    private void showNativePreview(String url, String channel, float left, float top, float width, float height) {
         Uri uri = Uri.parse(url);
         if (!("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))) return;
         runOnUiThread(() -> {
@@ -131,7 +131,7 @@ public class MainActivity extends Activity {
                 if (player != null) { player.release(); player = null; }
                 if (playerView != null) { root.removeView(playerView); playerView = null; }
                 if (nativePreviewFade != null) { root.removeView(nativePreviewFade); nativePreviewFade = null; }
-                Map<String, String> requestHeaders = headersFor(uri);
+                Map<String, String> requestHeaders = headersFor(uri, channel);
                 DefaultHttpDataSource.Factory httpFactory = new DefaultHttpDataSource.Factory()
                     .setUserAgent("Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
                     .setDefaultRequestProperties(requestHeaders)
@@ -177,18 +177,28 @@ public class MainActivity extends Activity {
         });
     }
 
-    private Map<String, String> headersFor(Uri uri) {
+    private Map<String, String> headersFor(Uri uri, String channel) {
         Map<String, String> headers = new HashMap<>();
         String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
-        if (host.contains("rtp.pt") || host.contains("rtpplay.pt")) {
+        String name = channel == null ? "" : channel.toLowerCase();
+        if (host.contains("rtp.pt") || host.contains("rtpplay.pt") || name.startsWith("rtp")) {
             headers.put("Referer", "https://www.rtp.pt/");
             headers.put("Origin", "https://www.rtp.pt");
-        } else if (host.contains("impresa.pt") || host.contains("okast.tv") || host.contains("sic.pt")) {
+        } else if (host.contains("impresa.pt") || host.contains("okast.tv") || host.contains("sic.pt") || name.startsWith("sic")) {
             headers.put("Referer", "https://sic.pt/");
             headers.put("Origin", "https://sic.pt");
-        } else if (host.contains("iol.pt") || host.contains("cnnportugal")) {
-            headers.put("Referer", "https://cnnportugal.iol.pt/");
-            headers.put("Origin", "https://cnnportugal.iol.pt");
+        } else if (host.contains("iol.pt") || host.contains("cnnportugal") || name.contains("cnn") || name.startsWith("tvi") || name.equals("v+")) {
+            headers.put("Referer", "https://tviplayer.iol.pt/");
+            headers.put("Origin", "https://tviplayer.iol.pt");
+        } else if (name.contains("euronews")) {
+            headers.put("Referer", "https://www.euronews.com/");
+            headers.put("Origin", "https://www.euronews.com");
+        } else if (name.contains("canal 11")) {
+            headers.put("Referer", "https://www.canal11.pt/");
+            headers.put("Origin", "https://www.canal11.pt");
+        } else if (name.contains("porto")) {
+            headers.put("Referer", "https://portocanal.sapo.pt/");
+            headers.put("Origin", "https://portocanal.sapo.pt");
         }
         return headers;
     }
@@ -209,18 +219,7 @@ public class MainActivity extends Activity {
                     playerView = null;
                 }
                 if (nativePreviewFade != null) { root.removeView(nativePreviewFade); nativePreviewFade = null; }
-                Map<String, String> requestHeaders = new HashMap<>();
-                String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
-                if (host.contains("rtp.pt") || host.contains("rtpplay.pt")) {
-                    requestHeaders.put("Referer", "https://www.rtp.pt/");
-                    requestHeaders.put("Origin", "https://www.rtp.pt");
-                } else if (host.contains("impresa.pt") || host.contains("okast.tv") || host.contains("sic.pt")) {
-                    requestHeaders.put("Referer", "https://sic.pt/");
-                    requestHeaders.put("Origin", "https://sic.pt");
-                } else if (host.contains("iol.pt") || host.contains("cnnportugal")) {
-                    requestHeaders.put("Referer", "https://cnnportugal.iol.pt/");
-                    requestHeaders.put("Origin", "https://cnnportugal.iol.pt");
-                }
+                Map<String, String> requestHeaders = headersFor(uri, channel);
                 DefaultHttpDataSource.Factory httpFactory = new DefaultHttpDataSource.Factory()
                     .setUserAgent("Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36")
                     .setDefaultRequestProperties(requestHeaders)
@@ -329,9 +328,9 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void preview(String url, float left, float top, float width, float height) {
+        public void preview(String url, String channel, float left, float top, float width, float height) {
             if (url == null || url.length() > 4096) return;
-            showNativePreview(url, left, top, width, height);
+            showNativePreview(url, channel, left, top, width, height);
         }
 
         @JavascriptInterface
