@@ -203,23 +203,27 @@ public class MainActivity extends Activity {
                 View fade = new View(this);
                 fade.setClickable(false);
                 fade.setFocusable(false);
-                // Carry the blue info panel 20% into the video, then dissolve it smoothly to transparent.
+                // Extend the blue info panel into the video, then dissolve it with a longer, softer fade.
                 int[] fadeColors = new int[] {
                     Color.argb(255, 11, 34, 56),
                     Color.argb(255, 11, 34, 56),
-                    Color.argb(218, 11, 34, 56),
-                    Color.argb(158, 11, 34, 56),
-                    Color.argb(88, 11, 34, 56),
-                    Color.argb(24, 11, 34, 56),
+                    Color.argb(244, 11, 34, 56),
+                    Color.argb(222, 11, 34, 56),
+                    Color.argb(190, 11, 34, 56),
+                    Color.argb(150, 11, 34, 56),
+                    Color.argb(108, 11, 34, 56),
+                    Color.argb(68, 11, 34, 56),
+                    Color.argb(34, 11, 34, 56),
+                    Color.argb(10, 11, 34, 56),
                     Color.TRANSPARENT
                 };
                 GradientDrawable fadeDrawable = new GradientDrawable(
                     GradientDrawable.Orientation.LEFT_RIGHT, fadeColors);
                 fadeDrawable.setColors(fadeColors,
-                    new float[] { 0f, 0.50f, 0.62f, 0.74f, 0.86f, 0.95f, 1f });
+                    new float[] { 0f, 0.36f, 0.43f, 0.51f, 0.59f, 0.67f, 0.75f, 0.83f, 0.90f, 0.96f, 1f });
                 fade.setBackground(fadeDrawable);
                 FrameLayout.LayoutParams fadeParams = new FrameLayout.LayoutParams(
-                    Math.max(1, Math.round(videoWidth * 0.40f)), Math.max(1, Math.round(height)));
+                    Math.max(1, Math.round(videoWidth * 0.55f)), Math.max(1, Math.round(height)));
                 fadeParams.leftMargin = Math.round(videoLeft);
                 fadeParams.topMargin = Math.round(top);
                 root.addView(fade, fadeParams);
