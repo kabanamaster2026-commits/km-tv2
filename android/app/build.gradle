@@ -16,9 +16,9 @@ android {
         applicationId 'pt.kabanamaster.kmtv'
         minSdk 23
         targetSdk 28
-        versionCode 10
-        versionName '1.5.4'
+        versionCode 11
+        versionName '1.5.6'
     }
 }
 
-// KM TV 1.5.5 — tablet landscape and immersive fullscreen build
+// KM TV 1.5.6 — CNN true 16:9 framing and left fade
