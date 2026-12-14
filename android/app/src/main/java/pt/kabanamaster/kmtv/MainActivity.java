@@ -50,6 +50,7 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(Color.BLACK);
         getWindow().setNavigationBarColor(Color.BLACK);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        enterImmersive();
 
         root = new FrameLayout(this);
         webView = new WebView(this);
@@ -107,6 +108,18 @@ public class MainActivity extends Activity {
         setContentView(root);
         if (savedInstanceState == null) webView.loadUrl(APP_URL);
         else webView.restoreState(savedInstanceState);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) enterImmersive();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        enterImmersive();
     }
 
     private int dp(float value) {
@@ -327,7 +340,7 @@ public class MainActivity extends Activity {
                 webView.evaluateJavascript(
                     "window.KMTVNativeClosed && window.KMTVNativeClosed(" + org.json.JSONObject.quote(activeNativeChannel) + ");", null);
             }
-            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+            enterImmersive();
         });
     }
 
@@ -337,7 +350,7 @@ public class MainActivity extends Activity {
         root.addView(webView, new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         webView.setVisibility(View.VISIBLE);
-        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+        enterImmersive();
         customView = null;
         if (customViewCallback != null) customViewCallback.onCustomViewHidden();
         customViewCallback = null;
