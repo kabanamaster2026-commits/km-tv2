@@ -17,7 +17,7 @@ const CHANNELS=[
 {id:"sic.sicreplay",name:"SIC Replay",logo:LOGO+"SICReplay.pt.png",epg:"SICReplay.pt"},
 {id:"sic.sicaltadefinicao",name:"SIC Alta Definição",logo:LOGO+"SICAltaDefinicao.pt.png",epg:"SICAltaDefinicao.pt"},
 {id:"rtp.rtpinternacional",name:"RTP Internacional",logo:LOGO+"RTPMundo.pt.png",epg:"RTPMundo.pt"},
-{id:"tvi.tvi_internacional",name:"TVI Internacional",logo:"LOGO+"TVIInternacional.pt.png"",epg:"TVIInternacional.pt"},
+{id:"tvi.tvi_internacional",name:"TVI Internacional",logo:LOGO+"TVIInternacional.pt.png",epg:"TVIInternacional.pt"},
 {id:"rtp.rtpafrica",name:"RTP África",logo:LOGO+"RTPAfrica.pt.png",epg:"RTPAfrica.pt"},
 {id:"pt.canal11",name:"Canal 11",logo:LOGO+"Canal11.pt.png",epg:"Canal11.pt"},
 {id:"pt.portocanal",name:"Porto Canal",logo:LOGO+"PortoCanal.pt.png",epg:"PortoCanal.pt"}
