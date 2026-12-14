@@ -78,12 +78,7 @@ public class MainActivity extends Activity {
 
             @Override
             public void onHideCustomView() {
-                if (customView == null) return;
-                setContentView(webView);
-                getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
-                customView = null;
-                if (customViewCallback != null) customViewCallback.onCustomViewHidden();
-                customViewCallback = null;
+                hideCustomView();
             }
         });
 
@@ -92,10 +87,19 @@ public class MainActivity extends Activity {
         else webView.restoreState(savedInstanceState);
     }
 
+    private void hideCustomView() {
+        if (customView == null) return;
+        setContentView(webView);
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+        customView = null;
+        if (customViewCallback != null) customViewCallback.onCustomViewHidden();
+        customViewCallback = null;
+    }
+
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (event.getKeyCode() == KeyEvent.KEYCODE_BACK && event.getAction() == KeyEvent.ACTION_UP) {
-            if (customView != null) { onHideCustomView(); return true; }
+            if (customView != null) { hideCustomView(); return true; }
             if (webView != null && webView.canGoBack()) { webView.goBack(); return true; }
         }
         return super.dispatchKeyEvent(event);
