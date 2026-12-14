@@ -15,7 +15,22 @@ const EPG_URL="https://www.open-epg.com/files/portugal.xml.gz";
 let epgChannels=new Map(),epgProgrammes=[];
 function xmltvDate(value){const m=(value||"").match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})\s*([+-]\d{4}|Z)?/);if(!m)return NaN;const z=m[7]||"+0000";return Date.parse(m[1]+"-"+m[2]+"-"+m[3]+"T"+m[4]+":"+m[5]+":"+m[6]+(z==="Z"?"Z":z.slice(0,3)+":"+z.slice(3)))}
 function epgNorm(s){return(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\b(hd|fhd|4k|sd|portugal|pt)\b/g,"").replace(/[^a-z0-9]/g,"")}
-function findGuide(c){const n=epgNorm(c.name);if(epgChannels.has(n))return epgChannels.get(n);for(const [k,v] of epgChannels)if(k===n||k.startsWith(n)||n.startsWith(k))return v;return null}
+const EPG_ALIASES={
+ "rtp1":["rtp1","rtp 1","rtp1 portugal"],"rtp2":["rtp2","rtp 2"],
+ "rtp3":["rtp3","rtp 3"],"rtpmemoria":["rtp memoria","rtp memória"],
+ "sic":["sic"],"sicnoticias":["sic noticias","sic notícias"],
+ "tvi":["tvi"],"cnn":["cnn portugal","cnn"],"euronews":["euronews"],
+ "tvi24":["cnn portugal"],"canal11":["canal 11","canal11"],
+ "portocanal":["porto canal","portocanal"],"tvi ficcao":["tvi ficção","tvi ficcao"],
+ "tvi internacional":["tvi internacional"],"rtp internacional":["rtp internacional"],
+ "rtp africa":["rtp áfrica","rtp africa"]
+};
+function findGuide(c){
+ const raw=[c.name,c.id,c.tvg_id,c.tvgId].filter(Boolean),candidates=[];
+ for(const value of raw){const n=epgNorm(value);if(n)candidates.push(n);for(const [key,aliases] of Object.entries(EPG_ALIASES))if(aliases.some(a=>epgNorm(a)===n)||epgNorm(key)===n)candidates.push(...aliases.map(epgNorm))}
+ for(const n of candidates){if(epgChannels.has(n))return epgChannels.get(n)}
+ return null
+}
 async function loadEPG(){
  const status=$("epgStatus"),root=$("epg");status.textContent="A descarregar guia XMLTV…";
  try{
