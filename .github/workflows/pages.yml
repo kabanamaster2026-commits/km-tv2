@@ -49,10 +49,12 @@ jobs:
                 const stream = (data.streams||[]).find(s=>s.url);
                 if (!stream) return {name:meta.name,id:meta.id,streams:0};
                 const host = new URL(stream.url).hostname;
-                const referer = host.includes("rtp.pt") ? "https://www.rtp.pt/" : host.includes("impresa.pt") || host.includes("okast.tv") ? "https://sic.pt/" : host.includes("iol.pt") ? "https://cnnportugal.iol.pt/" : "https://tvs-de-portugal.fly.dev/";
-                const media = await fetch(stream.url,{headers:{"user-agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36","referer":referer},signal:AbortSignal.timeout(12000)});
+                const name = meta.name.toLowerCase();
+                const referer = name.startsWith("rtp") ? "https://www.rtp.pt/" : name.startsWith("sic") ? "https://sic.pt/" : name.includes("cnn") ? "https://cnnportugal.iol.pt/" : name.startsWith("tvi") || name === "v+" ? "https://tviplayer.iol.pt/" : name.includes("euronews") ? "https://www.euronews.com/" : name.includes("canal 11") ? "https://www.canal11.pt/" : name.includes("porto") ? "https://portocanal.sapo.pt/" : "https://tvs-de-portugal.fly.dev/";
+                const origin = new URL(referer).origin;
+                const media = await fetch(stream.url,{headers:{"user-agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36","referer":referer,"origin":origin},signal:AbortSignal.timeout(12000)});
                 const sample = await media.text();
-                return {name:meta.name,id:meta.id,streams:(data.streams||[]).length,playlistStatus:media.status,playlistType:media.headers.get("content-type"),looksLikeHls:sample.trimStart().startsWith("#EXTM3U")};
+                return {name:meta.name,id:meta.id,host,streams:(data.streams||[]).length,playlistStatus:media.status,playlistType:media.headers.get("content-type"),looksLikeHls:sample.trimStart().startsWith("#EXTM3U")};
               } catch(e) { return {name:meta.name,id:meta.id,error:String(e)}; }
             }));
             for (const result of results) console.log("STREAM_RESULT",JSON.stringify(result));
