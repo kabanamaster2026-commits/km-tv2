@@ -161,7 +161,7 @@ public class MainActivity extends Activity {
                 playerView.setClickable(false);
                 playerView.setFocusable(false);
                 playerView.setOnTouchListener((view, event) -> false);
-                playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT);
+                playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FILL);
                 playerView.setShutterBackgroundColor(Color.TRANSPARENT);
                 playerView.setClickable(false);
                 playerView.setFocusable(false);
@@ -267,7 +267,7 @@ public class MainActivity extends Activity {
                 playerView = new PlayerView(this);
                 playerView.setUseController(false);
                 playerView.setControllerAutoShow(false);
-                playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT);
+                playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FILL);
                 playerView.setKeepContentOnPlayerReset(true);
                 playerView.setPlayer(player);
                 root.addView(playerView, new FrameLayout.LayoutParams(
