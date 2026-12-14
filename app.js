@@ -44,7 +44,7 @@ async function loadEPG(){
    try{localStorage.setItem("km-tv-epg-xml",xml);localStorage.setItem("km-tv-epg-time",String(Date.now()))}catch(e){console.warn("Cache EPG indisponível",e)}
   }
   const doc=new DOMParser().parseFromString(xml,"application/xml");if(doc.querySelector("parsererror"))throw Error("XMLTV inválido");
-  epgChannels.clear();for(const n of doc.querySelectorAll("channel")){const names=[...n.querySelectorAll("display-name")].map(x=>x.textContent.trim()).filter(Boolean);for(const name of names)epgChannels.set(epgNorm(name),{id:n.getAttribute("id"),names})}
+  epgChannels.clear();for(const n of doc.querySelectorAll("channel")){const names=[...n.querySelectorAll("display-name")].map(x=>x.textContent.trim()).filter(Boolean);const entry={id:n.getAttribute("id"),names};const channelId=epgNorm(n.getAttribute("id"));if(channelId)epgChannels.set(channelId,entry);for(const name of names){const key=epgNorm(name);if(key)epgChannels.set(key,entry)}}
   epgProgrammes=[...doc.querySelectorAll("programme")].map(p=>({channel:p.getAttribute("channel"),start:xmltvDate(p.getAttribute("start")),stop:xmltvDate(p.getAttribute("stop")),title:p.querySelector("title")?.textContent?.trim()||"Sem título"})).filter(p=>p.channel&&Number.isFinite(p.start)&&Number.isFinite(p.stop)).sort((a,b)=>a.start-b.start);
   renderEPG();status.textContent=epgChannels.size+" canais no guia · "+epgProgrammes.length+" programas";
  }catch(e){console.error("EPG:",e);status.textContent="Falha ao carregar guia: "+e.message;root.innerHTML='<div class="epg-empty">Não foi possível obter o guia. O servidor pode bloquear pedidos do browser (CORS).</div>'}
