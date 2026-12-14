@@ -117,30 +117,52 @@ public class MainActivity extends Activity {
         if (!("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))) return;
         runOnUiThread(() -> {
             try {
-                if (player == null) {
-                    Map<String, String> requestHeaders = new HashMap<>();
-                    String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
-                    if (host.contains("rtp.pt")) requestHeaders.put("Referer", "https://www.rtp.pt/");
-                    else if (host.contains("impresa.pt") || host.contains("okast.tv")) requestHeaders.put("Referer", "https://sic.pt/");
-                    else if (host.contains("iol.pt")) requestHeaders.put("Referer", "https://cnnportugal.iol.pt/");
-                    DefaultHttpDataSource.Factory httpFactory = new DefaultHttpDataSource.Factory()
-                        .setUserAgent("Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 KM-TV")
-                        .setDefaultRequestProperties(requestHeaders)
-                        .setAllowCrossProtocolRedirects(true)
-                        .setConnectTimeoutMs(15000)
-                        .setReadTimeoutMs(20000);
-                    player = new ExoPlayer.Builder(this)
-                        .setMediaSourceFactory(new DefaultMediaSourceFactory(httpFactory))
-                        .build();
-                    playerView = new PlayerView(this);
-                    playerView.setUseController(true);
-                    playerView.setControllerAutoShow(true);
-                    playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT);
-                    playerView.setKeepContentOnPlayerReset(true);
-                    playerView.setPlayer(player);
-                    root.addView(playerView, new FrameLayout.LayoutParams(
-                        FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+                // Recreate the data source for every channel: broadcasters require different
+                // Referer/Origin headers and reusing the first channel's factory breaks zapping.
+                if (player != null) {
+                    player.release();
+                    player = null;
                 }
+                if (playerView != null) {
+                    root.removeView(playerView);
+                    playerView = null;
+                }
+                Map<String, String> requestHeaders = new HashMap<>();
+                String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
+                if (host.contains("rtp.pt") || host.contains("rtpplay.pt")) {
+                    requestHeaders.put("Referer", "https://www.rtp.pt/");
+                    requestHeaders.put("Origin", "https://www.rtp.pt");
+                } else if (host.contains("impresa.pt") || host.contains("okast.tv") || host.contains("sic.pt")) {
+                    requestHeaders.put("Referer", "https://sic.pt/");
+                    requestHeaders.put("Origin", "https://sic.pt");
+                } else if (host.contains("iol.pt") || host.contains("cnnportugal")) {
+                    requestHeaders.put("Referer", "https://cnnportugal.iol.pt/");
+                    requestHeaders.put("Origin", "https://cnnportugal.iol.pt");
+                }
+                DefaultHttpDataSource.Factory httpFactory = new DefaultHttpDataSource.Factory()
+                    .setUserAgent("Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36")
+                    .setDefaultRequestProperties(requestHeaders)
+                    .setAllowCrossProtocolRedirects(true)
+                    .setConnectTimeoutMs(20000)
+                    .setReadTimeoutMs(30000);
+                player = new ExoPlayer.Builder(this)
+                    .setMediaSourceFactory(new DefaultMediaSourceFactory(httpFactory))
+                    .build();
+                player.addListener(new Player.Listener() {
+                    @Override public void onPlayerError(androidx.media3.common.PlaybackException error) {
+                        String message = error.getErrorCodeName();
+                        if (webView != null) webView.post(() -> webView.evaluateJavascript(
+                            "window.KMTVNativeError && window.KMTVNativeError(" + org.json.JSONObject.quote(message) + ");", null));
+                    }
+                });
+                playerView = new PlayerView(this);
+                playerView.setUseController(false);
+                playerView.setControllerAutoShow(false);
+                playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT);
+                playerView.setKeepContentOnPlayerReset(true);
+                playerView.setPlayer(player);
+                root.addView(playerView, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
                 webView.setVisibility(View.GONE);
                 playerView.setVisibility(View.VISIBLE);
                 playerView.setContentDescription("A reproduzir " + channel);
