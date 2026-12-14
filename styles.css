@@ -651,3 +651,41 @@ main{padding-bottom:8px}
   .feature-content { position:relative!important; z-index:2!important; pointer-events:none; }
   .feature-content button,.feature-content a { pointer-events:auto; }
 }
+
+
+/* KM TV — alinhamento visual do banner e EPG por canal */
+@media (orientation:landscape) and (min-width:700px){
+ .feature-content{width:53%!important;max-width:53%!important;padding-left:clamp(22px,2.1vw,38px)!important}
+ .feature-logo{margin-left:-3px!important}
+ .feature-logo img{max-width:clamp(150px,14vw,205px)!important;max-height:clamp(38px,5.2vh,58px)!important}
+ .feature-art{width:68%!important}
+ .feature-art:after{background:linear-gradient(90deg,rgba(4,8,15,1) 0%,rgba(4,8,15,.98) 12%,rgba(4,8,15,.88) 27%,rgba(4,8,15,.62) 43%,rgba(4,8,15,.24) 62%,rgba(4,8,15,.04) 82%,transparent 100%)!important}
+ .channels-section{margin-top:clamp(12px,2vh,24px)!important}
+ .section-heading{margin-bottom:clamp(8px,1.2vh,14px)!important}
+ .channel-rail{gap:clamp(10px,1vw,18px)!important;padding:6px 3px 14px!important}
+ .channel-card{flex:0 0 clamp(150px,11.3vw,194px)!important;min-height:clamp(208px,25vh,270px)!important;display:flex;flex-direction:column;justify-content:flex-start}
+ .channel-logo{height:clamp(86px,11vh,116px)!important;flex:0 0 auto}
+ .channel-logo img{max-width:84%!important;max-height:clamp(58px,8vh,88px)!important}
+ .card-meta{width:100%;padding:7px 10px 10px!important;display:flex;flex-direction:column;gap:4px}
+ .card-name{font-size:clamp(11px,.85vw,14px)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .card-epg{display:flex;flex-direction:column;gap:5px;width:100%;min-width:0;margin-top:3px}
+ .card-programme{font-size:clamp(10px,.78vw,13px);line-height:1.25;font-weight:700;min-height:2.4em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:left}
+ .card-progress{height:5px;background:#ffffff25;border-radius:20px;overflow:hidden;width:100%}
+ .card-progress i{display:block;height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#168fff,#26d3ed);box-shadow:0 0 9px #168fff70;transition:width .7s ease}
+ .card-times{font-size:clamp(9px,.68vw,11px);color:#c3cede;white-space:nowrap}
+ .channel-card:not(.has-epg) .card-programme{color:#9ba9bc;font-weight:500}
+}
+@media (orientation:landscape) and (min-width:700px) and (max-height:700px){
+ .channel-card{min-height:clamp(188px,29vh,220px)!important}
+ .channel-logo{height:clamp(72px,10vh,88px)!important}
+}
+@media(max-width:699px){
+ .channel-card{min-height:185px!important;flex:0 0 150px!important}
+ .channel-logo{height:78px!important}
+ .card-epg{display:flex;flex-direction:column;gap:5px;margin-top:4px}
+ .card-programme{font-size:10px;line-height:1.25;min-height:2.5em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .card-progress{height:4px;background:#ffffff25;border-radius:20px;overflow:hidden}
+ .card-progress i{display:block;height:100%;background:linear-gradient(90deg,#168fff,#26d3ed);transition:width .7s ease}
+ .card-times{font-size:9px;color:#c3cede}
+ .channel-card:not(.has-epg) .card-programme{color:#9ba9bc}
+}
