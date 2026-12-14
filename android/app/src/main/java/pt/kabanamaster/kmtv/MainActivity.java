@@ -200,26 +200,22 @@ public class MainActivity extends Activity {
                 View fade = new View(this);
                 fade.setClickable(false);
                 fade.setFocusable(false);
-                // Blend the CNN image itself into the feature blue: a long, soft
-                // blue-to-transparent veil over the left edge of this preview only.
+                // Fade only the leftmost 20% of the CNN preview into the existing blue.
                 int[] fadeColors = new int[] {
                     Color.argb(255, 11, 34, 56),
-                    Color.argb(232, 11, 34, 56),
-                    Color.argb(198, 11, 34, 56),
+                    Color.argb(218, 11, 34, 56),
                     Color.argb(158, 11, 34, 56),
-                    Color.argb(112, 11, 34, 56),
-                    Color.argb(72, 11, 34, 56),
-                    Color.argb(38, 11, 34, 56),
-                    Color.argb(12, 11, 34, 56),
+                    Color.argb(88, 11, 34, 56),
+                    Color.argb(28, 11, 34, 56),
                     Color.TRANSPARENT
                 };
                 GradientDrawable fadeDrawable = new GradientDrawable(
                     GradientDrawable.Orientation.LEFT_RIGHT, fadeColors);
                 fadeDrawable.setColors(fadeColors,
-                    new float[] { 0f, 0.08f, 0.18f, 0.30f, 0.43f, 0.56f, 0.68f, 0.82f, 1f });
+                    new float[] { 0f, 0.20f, 0.42f, 0.64f, 0.84f, 1f });
                 fade.setBackground(fadeDrawable);
                 FrameLayout.LayoutParams fadeParams = new FrameLayout.LayoutParams(
-                    Math.max(1, Math.round(videoWidth)), Math.max(1, Math.round(height)));
+                    Math.max(1, Math.round(videoWidth * 0.20f)), Math.max(1, Math.round(height)));
                 fadeParams.leftMargin = Math.round(videoLeft);
                 fadeParams.topMargin = Math.round(top);
                 root.addView(fade, fadeParams);
