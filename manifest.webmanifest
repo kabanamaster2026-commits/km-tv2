@@ -1,0 +1,1 @@
+{"name":"KM TV","short_name":"KM TV","description":"Televisão em direto com canais portugueses","start_url":"./","scope":"./","display":"standalone","orientation":"landscape","background_color":"#0b101a","theme_color":"#0b101a","icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
