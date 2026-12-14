@@ -46,9 +46,9 @@ async function checkAddon(){
   const catalog=await getJSON(ADDON_BASE+"/catalog/"+encodeURIComponent(addonType)+"/"+encodeURIComponent(catalogInfo.id)+".json");
   const metas=catalog.metas||[];
   const aliases={"RTP 1":["RTP1"],"RTP 2":["RTP2"],"RTP 3":["RTP Notícias"],"Euronews":["Euronews PT"],"Canal 11":["Canal 11 Internacional"]};
-  const norm=v=>(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  const norm=v=>(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
   for(const channel of CHANNELS){
-   const suffix=channel.id.replace(". ",":").replace(". ",":").replace(/\\./g,":");
+   const suffix=channel.id.replace(". ",":").replace(". ",":").replace(/\./g,":");
    const exactId="tvpt:"+suffix;
    const byId=metas.find(m=>m.id===exactId||String(m.id||"").endsWith(":"+suffix));
    const names=[channel.name,...(aliases[channel.name]||[])].map(norm);
@@ -69,9 +69,9 @@ async function streamFor(c){
  if(!c.streamId)throw Error(c.name+" não foi encontrado no catálogo dos 19 canais do addon.");
  const endpoint=ADDON_BASE+"/stream/"+encodeURIComponent(addonType)+"/"+encodeURIComponent(c.streamId)+".json";
  const data=await getJSON(endpoint);
- const streams=(data.streams||[]).filter(s=>typeof s.url==="string"&&/^https?:\\/\\//i.test(s.url));
+ const streams=(data.streams||[]).filter(s=>typeof s.url==="string"&&/^https?:\/\//i.test(s.url));
  if(!streams.length)throw Error("O addon não devolveu nenhuma emissão para "+c.name+".");
- const score=s=>s.type==="hls"||/\\.m3u8(?:$|[?#])/i.test(s.url)?0:s.type==="mp4"||/\\.mp4(?:$|[?#])/i.test(s.url)?1:2;
+ const score=s=>s.type==="hls"||/\.m3u8(?:$|[?#])/i.test(s.url)?0:s.type==="mp4"||/\.mp4(?:$|[?#])/i.test(s.url)?1:2;
  streams.sort((x,y)=>score(x)-score(y));
  return streams[0];
 }
