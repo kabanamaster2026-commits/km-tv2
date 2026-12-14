@@ -112,6 +112,60 @@ public class MainActivity extends Activity {
         );
     }
 
+    private void showNativePreview(String url, float left, float top, float width, float height) {
+        Uri uri = Uri.parse(url);
+        if (!("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))) return;
+        runOnUiThread(() -> {
+            try {
+                if (player != null) { player.release(); player = null; }
+                if (playerView != null) { root.removeView(playerView); playerView = null; }
+                Map<String, String> requestHeaders = headersFor(uri);
+                DefaultHttpDataSource.Factory httpFactory = new DefaultHttpDataSource.Factory()
+                    .setUserAgent("Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+                    .setDefaultRequestProperties(requestHeaders)
+                    .setAllowCrossProtocolRedirects(true)
+                    .setConnectTimeoutMs(20000)
+                    .setReadTimeoutMs(30000);
+                player = new ExoPlayer.Builder(this)
+                    .setMediaSourceFactory(new DefaultMediaSourceFactory(httpFactory)).build();
+                player.setVolume(0f);
+                playerView = new PlayerView(this);
+                playerView.setUseController(false);
+                playerView.setControllerAutoShow(false);
+                playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_ZOOM);
+                playerView.setShutterBackgroundColor(Color.TRANSPARENT);
+                playerView.setPlayer(player);
+                FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+                    Math.max(1, Math.round(width)), Math.max(1, Math.round(height)));
+                params.leftMargin = Math.round(left);
+                params.topMargin = Math.round(top);
+                root.addView(playerView, params);
+                webView.setVisibility(View.VISIBLE);
+                player.setMediaItem(MediaItem.fromUri(uri));
+                player.prepare();
+                player.play();
+            } catch (Exception ignored) {
+                if (playerView != null) playerView.setVisibility(View.GONE);
+            }
+        });
+    }
+
+    private Map<String, String> headersFor(Uri uri) {
+        Map<String, String> headers = new HashMap<>();
+        String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
+        if (host.contains("rtp.pt") || host.contains("rtpplay.pt")) {
+            headers.put("Referer", "https://www.rtp.pt/");
+            headers.put("Origin", "https://www.rtp.pt");
+        } else if (host.contains("impresa.pt") || host.contains("okast.tv") || host.contains("sic.pt")) {
+            headers.put("Referer", "https://sic.pt/");
+            headers.put("Origin", "https://sic.pt");
+        } else if (host.contains("iol.pt") || host.contains("cnnportugal")) {
+            headers.put("Referer", "https://cnnportugal.iol.pt/");
+            headers.put("Origin", "https://cnnportugal.iol.pt");
+        }
+        return headers;
+    }
+
     private void showNativePlayer(String url, String channel) {
         Uri uri = Uri.parse(url);
         if (!("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))) return;
@@ -213,6 +267,12 @@ public class MainActivity extends Activity {
         public void play(String url, String channel) {
             if (url == null || url.length() > 4096) return;
             showNativePlayer(url, channel == null ? "KM TV" : channel);
+        }
+
+        @JavascriptInterface
+        public void preview(String url, float left, float top, float width, float height) {
+            if (url == null || url.length() > 4096) return;
+            showNativePreview(url, left, top, width, height);
         }
 
         @JavascriptInterface
