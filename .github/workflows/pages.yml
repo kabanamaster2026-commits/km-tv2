@@ -46,7 +46,9 @@ jobs:
                 const data = await get(base + "/stream/tv/" + encodeURIComponent(meta.id) + ".json");
                 const stream = (data.streams||[]).find(s=>s.url);
                 if (!stream) return {name:meta.name,id:meta.id,streams:0};
-                const media = await fetch(stream.url,{headers:{"user-agent":"KM-TV-Validation/1.0"},signal:AbortSignal.timeout(12000)});
+                const host = new URL(stream.url).hostname;
+                const referer = host.includes("rtp.pt") ? "https://www.rtp.pt/" : host.includes("impresa.pt") || host.includes("okast.tv") ? "https://sic.pt/" : host.includes("iol.pt") ? "https://cnnportugal.iol.pt/" : "https://tvs-de-portugal.fly.dev/";
+                const media = await fetch(stream.url,{headers:{"user-agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36","referer":referer},signal:AbortSignal.timeout(12000)});
                 const sample = await media.text();
                 return {name:meta.name,id:meta.id,streams:(data.streams||[]).length,playlistStatus:media.status,playlistType:media.headers.get("content-type"),looksLikeHls:sample.trimStart().startsWith("#EXTM3U")};
               } catch(e) { return {name:meta.name,id:meta.id,error:String(e)}; }
