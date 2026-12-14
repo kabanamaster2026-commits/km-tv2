@@ -637,3 +637,17 @@ main{padding-bottom:8px}
   }
   .channels-section { margin-top:clamp(28px,5vh,38px)!important; }
 }
+
+/* KM TV 1.5.2 — reserve fullscreen action for the video pane only */
+@media (orientation:landscape) and (min-width:700px) {
+  .feature { position:relative!important; overflow:hidden!important; }
+  .feature-art {
+    inset:0 0 0 53%!important;
+    width:47%!important;
+    height:100%!important;
+    cursor:pointer!important;
+    z-index:1!important;
+  }
+  .feature-content { position:relative!important; z-index:2!important; pointer-events:none; }
+  .feature-content button,.feature-content a { pointer-events:auto; }
+}
