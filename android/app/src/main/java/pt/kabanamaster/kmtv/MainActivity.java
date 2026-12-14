@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.Gravity;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
@@ -16,6 +17,9 @@ import android.content.Intent;
 import android.net.Uri;
 import android.graphics.Color;
 import android.widget.FrameLayout;
+import android.widget.TextView;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -33,6 +37,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ExoPlayer player;
     private PlayerView playerView;
+    private View nativeExitButton;
     private View customView;
     private WebChromeClient.CustomViewCallback customViewCallback;
 
@@ -101,6 +106,10 @@ public class MainActivity extends Activity {
         else webView.restoreState(savedInstanceState);
     }
 
+    private int dp(float value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
     private void enterImmersive() {
         getWindow().getDecorView().setSystemUiVisibility(
             View.SYSTEM_UI_FLAG_FULLSCREEN |
@@ -146,6 +155,7 @@ public class MainActivity extends Activity {
                 player.play();
             } catch (Exception ignored) {
                 if (playerView != null) playerView.setVisibility(View.GONE);
+            if (nativeExitButton != null) { root.removeView(nativeExitButton); nativeExitButton = null; }
             }
         });
     }
@@ -206,6 +216,7 @@ public class MainActivity extends Activity {
                     @Override public void onPlayerError(androidx.media3.common.PlaybackException error) {
                         String message = error.getErrorCodeName();
                         if (playerView != null) playerView.setVisibility(View.GONE);
+                        if (nativeExitButton != null) nativeExitButton.setVisibility(View.GONE);
                         if (webView != null) {
                             webView.setVisibility(View.VISIBLE);
                             webView.post(() -> webView.evaluateJavascript(
@@ -221,6 +232,26 @@ public class MainActivity extends Activity {
                 playerView.setPlayer(player);
                 root.addView(playerView, new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+                TextView exit = new TextView(this);
+                exit.setText("‹   VOLTAR");
+                exit.setTextColor(Color.WHITE);
+                exit.setTextSize(13);
+                exit.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+                exit.setGravity(Gravity.CENTER);
+                exit.setPadding(dp(18), dp(12), dp(18), dp(12));
+                GradientDrawable exitBg = new GradientDrawable();
+                exitBg.setColor(Color.argb(210, 7, 17, 28));
+                exitBg.setCornerRadius(dp(14));
+                exitBg.setStroke(dp(1), Color.argb(90, 255, 255, 255));
+                exit.setBackground(exitBg);
+                exit.setElevation(dp(12));
+                exit.setOnClickListener(v -> closeNativePlayer());
+                FrameLayout.LayoutParams exitParams = new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
+                    Gravity.TOP | Gravity.START);
+                exitParams.setMargins(dp(16), dp(24), 0, 0);
+                root.addView(exit, exitParams);
+                nativeExitButton = exit;
                 webView.setVisibility(View.GONE);
                 playerView.setVisibility(View.VISIBLE);
                 playerView.setContentDescription("A reproduzir " + channel);
