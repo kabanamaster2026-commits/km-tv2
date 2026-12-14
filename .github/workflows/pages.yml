@@ -35,8 +35,20 @@ jobs:
           };
           try {
             const manifest = await get(base + "/manifest.json");
-            console.log("MANIFEST", JSON.stringify({name:manifest.name,types:manifest.types,resources:manifest.resources}));
+            console.log("MANIFEST_FULL", JSON.stringify(manifest));
             const first = ids[0];
+            const docs = ["https://tvs-de-portugal.fly.dev/docs","https://tvs-de-portugal.fly.dev/openapi.json","https://tvs-de-portugal.fly.dev/tv/manifest.json"];
+            for (const url of docs) { try { const x=await get(url); console.log("DOC_OK",url,JSON.stringify(x).slice(0,2000)); } catch(e) { console.log("DOC_FAIL",url,String(e)); } }
+            const suffix = first.split(".").pop();
+            const routes = [
+              base + "/stream/tv/" + suffix + ".json",
+              base + "/stream/tv/" + first + ".json",
+              "https://tvs-de-portugal.fly.dev/tv/stream/tv/" + first + ".json",
+              "https://tvs-de-portugal.fly.dev/tv/stream/tv/" + suffix + ".json",
+              base + "/meta/tv/" + first + ".json",
+              base + "/meta/tv/" + suffix + ".json"
+            ];
+            for (const url of routes) { try { const x=await get(url); console.log("ALT_ROUTE_OK",url,JSON.stringify(x).slice(0,1500)); } catch(e) { console.log("ALT_ROUTE_FAIL",url,String(e)); } }
             const candidates = [
               "https://tvs-de-portugal.fly.dev/stream/tv/" + first + ".json",
               "https://tvs-de-portugal.fly.dev/tv/" + first + "/stream/tv/" + first + ".json",
