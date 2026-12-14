@@ -140,11 +140,11 @@ public class MainActivity extends Activity {
                     .setReadTimeoutMs(30000);
                 player = new ExoPlayer.Builder(this)
                     .setMediaSourceFactory(new DefaultMediaSourceFactory(httpFactory)).build();
-                player.setVolume(0f);
+                player.setVolume(1f);
                 playerView = new PlayerView(this);
                 playerView.setUseController(false);
                 playerView.setControllerAutoShow(false);
-                playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT);
+                playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FILL);
                 playerView.setShutterBackgroundColor(Color.TRANSPARENT);
                 playerView.setClickable(false);
                 playerView.setFocusable(false);
@@ -269,6 +269,7 @@ public class MainActivity extends Activity {
                 exitBg.setStroke(dp(1), Color.argb(90, 255, 255, 255));
                 exit.setBackground(exitBg);
                 exit.setElevation(dp(12));
+                exit.setVisibility(View.GONE);
                 exit.setOnClickListener(v -> closeNativePlayer());
                 FrameLayout.LayoutParams exitParams = new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
