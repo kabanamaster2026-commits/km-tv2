@@ -16,9 +16,9 @@ android {
         applicationId 'pt.kabanamaster.kmtv'
         minSdk 23
         targetSdk 28
-        versionCode 14
-        versionName '1.6.0'
+        versionCode 15
+        versionName '1.6.1'
     }
 }
 
-// KM TV 1.6.0 — blue seamless CNN feature blend and proportionally contained logo
+// KM TV 1.6.1 — blue seamless CNN feature blend and proportionally contained logo
