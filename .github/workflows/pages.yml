@@ -44,7 +44,11 @@ jobs:
             const results = await Promise.all(metas.map(async meta => {
               try {
                 const data = await get(base + "/stream/tv/" + encodeURIComponent(meta.id) + ".json");
-                return {name:meta.name,id:meta.id,streams:(data.streams||[]).length,urls:(data.streams||[]).map(s=>s.url)};
+                const stream = (data.streams||[]).find(s=>s.url);
+                if (!stream) return {name:meta.name,id:meta.id,streams:0};
+                const media = await fetch(stream.url,{headers:{"user-agent":"KM-TV-Validation/1.0"},signal:AbortSignal.timeout(12000)});
+                const sample = await media.text();
+                return {name:meta.name,id:meta.id,streams:(data.streams||[]).length,playlistStatus:media.status,playlistType:media.headers.get("content-type"),looksLikeHls:sample.trimStart().startsWith("#EXTM3U")};
               } catch(e) { return {name:meta.name,id:meta.id,error:String(e)}; }
             }));
             for (const result of results) console.log("STREAM_RESULT",JSON.stringify(result));
