@@ -39,6 +39,7 @@ public class MainActivity extends Activity {
     private PlayerView playerView;
     private View nativeExitButton;
     private View nativeTapOverlay;
+    private View nativePreviewFade;
     private View customView;
     private WebChromeClient.CustomViewCallback customViewCallback;
 
@@ -152,6 +153,17 @@ public class MainActivity extends Activity {
                 params.leftMargin = Math.round(left);
                 params.topMargin = Math.round(top);
                 root.addView(playerView, params);
+                View fade = new View(this);
+                fade.setClickable(false);
+                fade.setFocusable(false);
+                fade.setBackground(new GradientDrawable(
+                    GradientDrawable.Orientation.LEFT_RIGHT,
+                    new int[] { Color.argb(245, 4, 8, 15), Color.argb(175, 4, 8, 15), Color.TRANSPARENT }
+                ));
+                root.addView(fade, new FrameLayout.LayoutParams(
+                    Math.max(1, Math.round(width)), Math.max(1, Math.round(height))
+                ) {{ leftMargin = Math.round(left); topMargin = Math.round(top); }});
+                nativePreviewFade = fade;
                 webView.setVisibility(View.VISIBLE);
                 player.setMediaItem(MediaItem.fromUri(uri));
                 player.prepare();
