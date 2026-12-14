@@ -6,6 +6,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -13,22 +14,36 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.content.Intent;
 import android.net.Uri;
+import android.graphics.Color;
+import android.widget.FrameLayout;
+
+import androidx.media3.common.MediaItem;
+import androidx.media3.common.Player;
+import androidx.media3.datasource.DefaultHttpDataSource;
+import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
+import androidx.media3.ui.AspectRatioFrameLayout;
+import androidx.media3.ui.PlayerView;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://kabanamaster2026-commits.github.io/km-tv2/";
+    private FrameLayout root;
     private WebView webView;
+    private ExoPlayer player;
+    private PlayerView playerView;
     private View customView;
     private WebChromeClient.CustomViewCallback customViewCallback;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        getWindow().setStatusBarColor(android.graphics.Color.BLACK);
-        getWindow().setNavigationBarColor(android.graphics.Color.BLACK);
+        getWindow().setStatusBarColor(Color.BLACK);
+        getWindow().setNavigationBarColor(Color.BLACK);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
+        root = new FrameLayout(this);
         webView = new WebView(this);
-        webView.setBackgroundColor(android.graphics.Color.rgb(5, 8, 15));
+        webView.setBackgroundColor(Color.rgb(5, 8, 15));
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -44,6 +59,7 @@ public class MainActivity extends Activity {
 
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
+        webView.addJavascriptInterface(new NativePlayerBridge(), "KMTVNative");
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
@@ -53,7 +69,6 @@ public class MainActivity extends Activity {
                 if ("kabanamaster2026-commits.github.io".equals(host)) return false;
                 if ("https".equals(uri.getScheme())) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); } catch (Exception ignored) {}
-                    return true;
                 }
                 return true;
             }
@@ -65,15 +80,10 @@ public class MainActivity extends Activity {
                 if (customView != null) { callback.onCustomViewHidden(); return; }
                 customView = view;
                 customViewCallback = callback;
-                setContentView(view);
-                getWindow().getDecorView().setSystemUiVisibility(
-                    View.SYSTEM_UI_FLAG_FULLSCREEN |
-                    View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
-                    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY |
-                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
-                    View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION |
-                    View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                );
+                root.removeView(webView);
+                root.addView(view, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+                enterImmersive();
             }
 
             @Override
@@ -82,23 +92,108 @@ public class MainActivity extends Activity {
             }
         });
 
-        setContentView(webView);
+        root.addView(webView, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(root);
         if (savedInstanceState == null) webView.loadUrl(APP_URL);
         else webView.restoreState(savedInstanceState);
     }
 
+    private void enterImmersive() {
+        getWindow().getDecorView().setSystemUiVisibility(
+            View.SYSTEM_UI_FLAG_FULLSCREEN |
+            View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
+            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY |
+            View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
+            View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION |
+            View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+        );
+    }
+
+    private void showNativePlayer(String url, String channel) {
+        Uri uri = Uri.parse(url);
+        if (!("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))) return;
+        runOnUiThread(() -> {
+            try {
+                if (player == null) {
+                    DefaultHttpDataSource.Factory httpFactory = new DefaultHttpDataSource.Factory()
+                        .setUserAgent("Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 KM-TV")
+                        .setAllowCrossProtocolRedirects(true)
+                        .setConnectTimeoutMs(15000)
+                        .setReadTimeoutMs(20000);
+                    player = new ExoPlayer.Builder(this)
+                        .setMediaSourceFactory(new DefaultMediaSourceFactory(httpFactory))
+                        .build();
+                    playerView = new PlayerView(this);
+                    playerView.setUseController(true);
+                    playerView.setControllerAutoShow(true);
+                    playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT);
+                    playerView.setKeepContentOnPlayerReset(true);
+                    playerView.setPlayer(player);
+                    root.addView(playerView, new FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+                }
+                webView.setVisibility(View.GONE);
+                playerView.setVisibility(View.VISIBLE);
+                playerView.setContentDescription("A reproduzir " + channel);
+                enterImmersive();
+                player.setMediaItem(MediaItem.fromUri(uri));
+                player.prepare();
+                player.play();
+            } catch (Exception e) {
+                closeNativePlayer();
+            }
+        });
+    }
+
+    private void closeNativePlayer() {
+        runOnUiThread(() -> {
+            if (player != null) {
+                player.stop();
+                player.clearMediaItems();
+            }
+            if (playerView != null) playerView.setVisibility(View.GONE);
+            if (webView != null) {
+                webView.setVisibility(View.VISIBLE);
+                webView.evaluateJavascript(
+                    "window.KMTVNativeClosed && window.KMTVNativeClosed();", null);
+            }
+            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+        });
+    }
+
     private void hideCustomView() {
         if (customView == null) return;
-        setContentView(webView);
+        root.removeView(customView);
+        root.addView(webView, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        webView.setVisibility(View.VISIBLE);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
         customView = null;
         if (customViewCallback != null) customViewCallback.onCustomViewHidden();
         customViewCallback = null;
     }
 
+    private class NativePlayerBridge {
+        @JavascriptInterface
+        public void play(String url, String channel) {
+            if (url == null || url.length() > 4096) return;
+            showNativePlayer(url, channel == null ? "KM TV" : channel);
+        }
+
+        @JavascriptInterface
+        public void close() {
+            closeNativePlayer();
+        }
+    }
+
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (event.getKeyCode() == KeyEvent.KEYCODE_BACK && event.getAction() == KeyEvent.ACTION_UP) {
+            if (playerView != null && playerView.getVisibility() == View.VISIBLE) {
+                closeNativePlayer();
+                return true;
+            }
             if (customView != null) { hideCustomView(); return true; }
             if (webView != null && webView.canGoBack()) { webView.goBack(); return true; }
         }
@@ -113,6 +208,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (player != null) {
+            player.release();
+            player = null;
+        }
         if (webView != null) {
             webView.stopLoading();
             webView.destroy();
