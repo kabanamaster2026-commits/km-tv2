@@ -20,3 +20,5 @@ android {
         versionName '1.5.4'
     }
 }
+
+// KM TV 1.5.5 — tablet landscape and immersive fullscreen build
