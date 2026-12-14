@@ -53,3 +53,31 @@ main{padding-bottom:30px}.feature{position:relative;min-height:450px;margin:34px
  .channel-card{flex-basis:136px}
  .channel-logo{height:76px}
 }
+
+/* KM TV icon consistency and tablet landscape */
+.watch-button{display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.watch-button img{width:22px;height:22px;display:block;object-fit:contain;flex:0 0 22px}
+.feature-art{cursor:pointer}
+.feature-logo img,.feature-channel-mark img{object-fit:contain;object-position:center;max-width:100%;height:auto}
+@media(min-width:851px) and (orientation:landscape){
+ .app-shell{max-width:1920px}
+ .feature{min-height:clamp(270px,34vh,380px)}
+ .channels-section{margin-top:14px}
+ .channel-card{flex-basis:clamp(140px,11vw,178px)}
+}
+@media(orientation:landscape) and (max-height:600px){
+ .topbar{height:56px}
+ .feature{min-height:230px;margin:12px 0 15px}
+ .feature-content{padding:16px 25px;width:55%}
+ .feature-logo{height:30px;margin-top:6px}
+ .feature-logo img{max-height:30px}
+ .feature h1{font-size:30px;margin:4px 0}
+ .feature-content>p{margin-bottom:7px}
+ .programme{display:none}
+ .feature-actions{margin-top:10px}
+ .channel-logo{height:62px}
+ .channel-card{flex-basis:138px}
+}
+.player{padding:0!important;overflow:hidden}
+.video-stage{position:absolute!important;inset:0!important;width:100vw;height:100dvh;min-height:100dvh;border:0!important;border-radius:0!important}
+.video-stage video{width:100%;height:100%;object-fit:contain;background:#000}
