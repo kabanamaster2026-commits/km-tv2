@@ -453,3 +453,16 @@ main{padding-bottom:8px}
  .channel-logo{height:104px!important}
  .channel-logo img{max-height:74px!important}
 }
+
+/* The live preview occupies a real 16:9 viewport on the right of the taller hero */
+@media (orientation:landscape) and (min-width:700px){
+ .feature{aspect-ratio:auto!important}
+ .feature-art{
+   left:auto!important;right:0!important;top:0!important;bottom:0!important;
+   width:min(64%,177.78vh)!important;height:100%!important;
+   aspect-ratio:16/9!important;
+   border-radius:0 16px 16px 0!important;
+ }
+ .feature-preview{object-fit:contain!important;object-position:center!important}
+ .feature-content{width:49%!important;max-width:49%!important}
+}
