@@ -26,7 +26,7 @@ const EPG_ALIASES={
  "rtp africa":["rtp áfrica","rtp africa"]
 };
 function findGuide(c){
- const raw=[c.name,c.id,c.tvg_id,c.tvgId].filter(Boolean),candidates=[];
+ const raw=[c.name,c.id,c.tvg_id,c.tvgId].filter(Boolean),candidates=[];for(const value of raw){const suffix=String(value).split(".").pop();if(suffix&&suffix!==value)candidates.push(epgNorm(suffix))}
  for(const value of raw){const n=epgNorm(value);if(n)candidates.push(n);for(const [key,aliases] of Object.entries(EPG_ALIASES))if(aliases.some(a=>epgNorm(a)===n)||epgNorm(key)===n)candidates.push(...aliases.map(epgNorm))}
  for(const n of candidates){if(epgChannels.has(n))return epgChannels.get(n)}
  return null
