@@ -35,8 +35,46 @@ function renderFeaturedEpg(){const root=$("featuredProgramme");if(!root)return;c
 function renderChannels(){const root=$("channels");root.innerHTML="";CHANNELS.forEach((c,i)=>{const b=document.createElement("button");b.className="channel-card"+(c===selected?" selected":"");b.type="button";b.dataset.id=c.id;b.setAttribute("aria-label","Ver "+c.name);const art=document.createElement("div");art.className="channel-logo";const img=document.createElement("img");img.src=c.logo;img.alt=c.name;img.loading="lazy";img.onerror=()=>{img.style.display="none";art.classList.add("logo-missing")};art.append(img);const meta=document.createElement("div");meta.className="card-meta";const name=document.createElement("span");name.className="card-name";name.textContent=c.name;const status=document.createElement("span");status.className="card-status";status.innerHTML="<i></i> EM DIRETO";meta.append(name,status);b.append(art,meta);b.onclick=()=>selectChannel(c,true);root.append(b)})}
 function selectChannel(c,autoplay=false){selected=c;try{localStorage.setItem("km-tv-last-channel",c.id)}catch(e){}document.querySelectorAll(".channel-card").forEach(x=>x.classList.toggle("selected",x.dataset.id===c.id));$("heroTitle").textContent=c.name;$("heroLogo").src=c.logo;$("heroLogo").alt=c.name;$("featureMark").src=c.logo;$("featureMark").alt=c.name;const feature=$("feature");feature.classList.remove("channel-changing");void feature.offsetWidth;feature.classList.add("channel-changing");if(autoplay)previewFeatured(c);renderFeaturedEpg()}
 
-async function checkAddon(){try{const manifest=await getJSON(ADDON);const resources=(manifest.resources||[]).map(r=>typeof r==="string"?r:r.name);if(!resources.includes("stream"))throw Error("O manifesto não anuncia emissões.");addonType=(manifest.types||[]).includes("tv")?"tv":(manifest.types||[])[0]||"tv";const catalogInfo=(manifest.catalogs||[]).find(x=>x.type===addonType);if(!catalogInfo)throw Error("O addon não publicou catálogo de canais.");const catalog=await getJSON(ADDON_BASE+"/catalog/"+encodeURIComponent(addonType)+"/"+encodeURIComponent(catalogInfo.id)+".json");const metas=catalog.metas||[];const aliases={"RTP 1":["RTP1"],"RTP 2":["RTP2"],"RTP 3":["RTP Notícias"],"Euronews":["Euronews PT"],"Canal 11":["Canal 11 Internacional"]};const norm=v=>(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");let mapped=0;for(const channel of CHANNELS){const names=[channel.name,...(aliases[channel.name]||[])].map(norm);const byName=metas.find(m=>names.includes(norm(m.name)));const addonId="tvpt:"+channel.id.replace(".",":");const byId=metas.find(m=>m.id===addonId||String(m.id||"").endsWith(":"+channel.id.replace(".",":")));const meta=byName||byId;if(meta){channel.streamId=meta.id;mapped++}}if(mapped!==CHANNELS.length){const missing=CHANNELS.filter(x=>!x.streamId).map(x=>x.name);throw Error("O catálogo só associou "+mapped+"/"+CHANNELS.length+" canais: "+missing.join(", "))}console.info("KM TV addon ready:",mapped,"channels",CHANNELS.map(c=>[c.id,c.streamId]));return true}catch(e){console.error("Addon:",e);return false}}
-async function streamFor(c){const ready=await addonReady;if(!ready)throw Error("Não foi possível contactar o addon. Confirma a ligação ao serviço e tenta novamente.");if(!c.streamId)throw Error("O canal não foi encontrado no catálogo do addon.");const endpoint=ADDON_BASE+"/stream/"+encodeURIComponent(addonType)+"/"+encodeURIComponent(c.streamId)+".json";const data=await getJSON(endpoint);const streams=(data.streams||[]).filter(s=>typeof s.url==="string"&&/^https?:\/\//i.test(s.url));if(!streams.length)throw Error("O addon não devolveu uma emissão ativa para "+c.name+".");const playable=streams.filter(s=>s.type==="hls"||/\.m3u8(?:$|[?#])/i.test(s.url));const mp4=streams.filter(s=>s.type==="mp4"||/\.mp4(?:$|[?#])/i.test(s.url));return playable[0]||mp4[0]||streams[0]}
+async function checkAddon(){
+ try{
+  const manifest=await getJSON(ADDON);
+  const resources=(manifest.resources||[]).map(r=>typeof r==="string"?r:r.name);
+  if(!resources.includes("stream"))throw Error("O manifesto do addon não anuncia emissões.");
+  addonType=(manifest.types||[]).includes("tv")?"tv":(manifest.types||[])[0]||"tv";
+  const catalogInfo=(manifest.catalogs||[]).find(x=>x.type===addonType);
+  if(!catalogInfo)throw Error("O addon não publicou catálogo de TV.");
+  const catalog=await getJSON(ADDON_BASE+"/catalog/"+encodeURIComponent(addonType)+"/"+encodeURIComponent(catalogInfo.id)+".json");
+  const metas=catalog.metas||[];
+  const aliases={"RTP 1":["RTP1"],"RTP 2":["RTP2"],"RTP 3":["RTP Notícias"],"Euronews":["Euronews PT"],"Canal 11":["Canal 11 Internacional"]};
+  const norm=v=>(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  for(const channel of CHANNELS){
+   const suffix=channel.id.replace(". ",":").replace(". ",":").replace(/\\./g,":");
+   const exactId="tvpt:"+suffix;
+   const byId=metas.find(m=>m.id===exactId||String(m.id||"").endsWith(":"+suffix));
+   const names=[channel.name,...(aliases[channel.name]||[])].map(norm);
+   const byName=metas.find(m=>names.includes(norm(m.name)));
+   const meta=byId||byName;
+   channel.streamId=meta?.id||null;
+   channel.addonAvailable=!!meta;
+  }
+  const available=CHANNELS.filter(c=>c.addonAvailable).length;
+  console.info("KM TV addon:",available+"/19 canais associados",CHANNELS.filter(c=>!c.addonAvailable).map(c=>c.name));
+  if(!available)throw Error("O catálogo do addon não devolveu nenhum dos 19 canais.");
+  return true;
+ }catch(e){console.error("KM TV addon:",e);return false}
+}
+async function streamFor(c){
+ const ready=await addonReady;
+ if(!ready)throw Error("Não foi possível contactar o addon de TV.");
+ if(!c.streamId)throw Error(c.name+" não foi encontrado no catálogo dos 19 canais do addon.");
+ const endpoint=ADDON_BASE+"/stream/"+encodeURIComponent(addonType)+"/"+encodeURIComponent(c.streamId)+".json";
+ const data=await getJSON(endpoint);
+ const streams=(data.streams||[]).filter(s=>typeof s.url==="string"&&/^https?:\\/\\//i.test(s.url));
+ if(!streams.length)throw Error("O addon não devolveu nenhuma emissão para "+c.name+".");
+ const score=s=>s.type==="hls"||/\\.m3u8(?:$|[?#])/i.test(s.url)?0:s.type==="mp4"||/\\.mp4(?:$|[?#])/i.test(s.url)?1:2;
+ streams.sort((x,y)=>score(x)-score(y));
+ return streams[0];
+}
 async function play(c){selected=c;selectChannel(c,false);try{localStorage.setItem("km-tv-last-channel",c.id)}catch(e){}const fv=$("featureVideo");if(fv)fv.pause();if(heroHls){heroHls.destroy();heroHls=null}if(window.KMTVNative&&typeof window.KMTVNative.stopPreview==="function")window.KMTVNative.stopPreview();const req=++requestNo;$("player").hidden=false;$("playingTitle").textContent=c.name;$("playerLogo").src=c.logo;$("playerLogo").alt=c.name;$("message").hidden=false;$("message").innerHTML="<i></i><b>A pedir emissão ao addon…</b><span></span>";$("message").querySelector("span").textContent=c.name;$("playStatus").textContent="A ligar ao canal";const v=$("video");v.pause();v.removeAttribute("src");v.load();if(hls){hls.destroy();hls=null}try{const stream=await streamFor(c);if(req!==requestNo)return;if(window.KMTVNative&&typeof window.KMTVNative.play==="function"){window.KMTVNative.play(stream.url,c.name);$("message").hidden=true;$("playStatus").textContent="A reproduzir · "+c.name;return}const isHls=stream.type==="hls"||/\.m3u8(?:$|[?#])/i.test(stream.url);if(isHls&&window.Hls&&Hls.isSupported()){hls=new Hls({enableWorker:true,lowLatencyMode:true,backBufferLength:30});hls.on(Hls.Events.ERROR,(_,d)=>{if(req===requestNo&&d.fatal)playerError("Falha na emissão HLS: "+(d.details||d.type||"erro de rede/descodificação")+".")});hls.on(Hls.Events.MANIFEST_PARSED,()=>{if(req!==requestNo)return;$("message").hidden=true;v.play().then(()=>$("playStatus").textContent="A reproduzir · "+c.name).catch(()=>$("playStatus").textContent="Carrega em play para iniciar")});hls.loadSource(stream.url);hls.attachMedia(v);$("message").querySelector("b").textContent="A carregar emissão…"}else if(isHls&&v.canPlayType("application/vnd.apple.mpegurl")){v.src=stream.url;$("message").hidden=true;v.play().then(()=>$("playStatus").textContent="A reproduzir · "+c.name).catch(()=>$("playStatus").textContent="Carrega em play para iniciar")}else if(/\.mp4(?:$|[?#])/i.test(stream.url)||stream.type==="mp4"){v.src=stream.url;$("message").hidden=true;v.play().then(()=>$("playStatus").textContent="A reproduzir · "+c.name).catch(()=>$("playStatus").textContent="Carrega em play para iniciar")}else throw Error("O addon devolveu um formato que este leitor não suporta: "+(stream.type||"desconhecido")+".")}catch(e){if(req===requestNo)playerError(e.message)}}
 function playerError(msg){$("message").querySelector("i").style.display="none";$("message").hidden=false;$("message").innerHTML="<b>Não foi possível iniciar este canal</b><span></span>";$("message").querySelector("span").textContent=msg;$("playStatus").textContent="Erro de reprodução";console.error("KM TV playback:",selected?.name,msg)}
 function closePlayer(){requestNo++;const native=window.KMTVNative&&typeof window.KMTVNative.close==="function";if(native)window.KMTVNative.close();const v=$("video");v.pause();v.removeAttribute("src");v.load();if(hls){hls.destroy();hls=null}$("player").hidden=true;if(!native&&selected)previewFeatured(selected)}window.KMTVNativeClosed=()=>{$("player").hidden=true;$("playStatus").textContent="Em direto";if(selected)previewFeatured(selected)};window.KMTVNativeError=msg=>{$("player").hidden=false;playerError("Leitor Android: "+msg)};
