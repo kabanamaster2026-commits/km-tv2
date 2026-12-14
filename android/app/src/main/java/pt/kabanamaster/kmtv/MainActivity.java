@@ -180,6 +180,8 @@ public class MainActivity extends Activity {
                 });
                 player.setVolume(1f);
                 playerView = new PlayerView(this);
+                playerView.setUseArtwork(false);
+                playerView.setDefaultArtwork(null);
                 playerView.setAlpha(0f);
                 playerView.setUseController(false);
                 playerView.setControllerAutoShow(false);
