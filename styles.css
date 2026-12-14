@@ -295,3 +295,14 @@ button,.channel-card,.guide-card{touch-action:manipulation;-webkit-tap-highlight
  .feature-live{right:9px;top:9px;font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){.feature.channel-changing{animation:none!important}}
+
+
+/* Correct proportions: the banner is cinematic, the live picture itself is 16:9 */
+@media(min-width:700px){
+ .feature{aspect-ratio:2.8/1;max-height:min(36vw,460px);min-height:0}
+ .feature-art{width:62%;height:100%;left:auto;right:0;inset-block:0}
+}
+@media(max-width:699px){
+ .feature{aspect-ratio:16/9;max-height:none}
+ .feature-art{width:100%;height:100%;left:0;right:0;inset:0}
+}
