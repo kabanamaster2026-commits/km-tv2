@@ -1,6 +1,7 @@
 package pt.kabanamaster.kmtv;
 
 import android.app.Activity;
+import android.animation.ValueAnimator;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
@@ -40,6 +41,7 @@ public class MainActivity extends Activity {
     private View nativeExitButton;
     private View nativeTapOverlay;
     private View nativePreviewFade;
+    private ValueAnimator nativeOutlineAnimator;
     private String activeNativeChannel = "CNN Portugal";
     private View customView;
     private WebChromeClient.CustomViewCallback customViewCallback;
@@ -142,6 +144,7 @@ public class MainActivity extends Activity {
         if (!("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))) return;
         runOnUiThread(() -> {
             try {
+                if (nativeOutlineAnimator != null) { nativeOutlineAnimator.cancel(); nativeOutlineAnimator = null; }
                 if (player != null) { player.release(); player = null; }
                 if (playerView != null) { root.removeView(playerView); playerView = null; }
                 if (nativePreviewFade != null) { root.removeView(nativePreviewFade); nativePreviewFade = null; }
@@ -232,6 +235,18 @@ public class MainActivity extends Activity {
                     Math.max(1, Math.round(1.5f * getResources().getDisplayMetrics().density)),
                     Color.argb(210, 89, 166, 255));
                 videoOutline.setBackground(outlineDrawable);
+                if (nativeOutlineAnimator != null) nativeOutlineAnimator.cancel();
+                nativeOutlineAnimator = ValueAnimator.ofArgb(
+                    Color.argb(125, 89, 166, 255), Color.argb(245, 116, 190, 255));
+                nativeOutlineAnimator.setDuration(3600);
+                nativeOutlineAnimator.setRepeatMode(ValueAnimator.REVERSE);
+                nativeOutlineAnimator.setRepeatCount(ValueAnimator.INFINITE);
+                nativeOutlineAnimator.addUpdateListener(animation -> {
+                    outlineDrawable.setStroke(
+                        Math.max(1, Math.round(1.5f * getResources().getDisplayMetrics().density)),
+                        (Integer) animation.getAnimatedValue());
+                });
+                nativeOutlineAnimator.start();
                 FrameLayout.LayoutParams outlineParams = new FrameLayout.LayoutParams(
                     Math.max(1, Math.round(videoWidth)), Math.max(1, Math.round(height)));
                 outlineParams.leftMargin = Math.round(videoLeft);
@@ -375,6 +390,7 @@ public class MainActivity extends Activity {
             if (playerView != null) playerView.setVisibility(View.GONE);
             if (nativeExitButton != null) { root.removeView(nativeExitButton); nativeExitButton = null; }
             if (nativeTapOverlay != null) { root.removeView(nativeTapOverlay); nativeTapOverlay = null; }
+            if (nativeOutlineAnimator != null) { nativeOutlineAnimator.cancel(); nativeOutlineAnimator = null; }
             if (nativePreviewFade != null) { root.removeView(nativePreviewFade); nativePreviewFade = null; }
             if (webView != null) {
                 webView.setVisibility(View.VISIBLE);
