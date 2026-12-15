@@ -79,12 +79,13 @@ async function checkAddon(){
    channel.addonAvailable=!!meta;
   }
   const available=CHANNELS.filter(c=>c.addonAvailable).length;
-  console.info("KM TV addon:",available+"/19 canais associados",CHANNELS.filter(c=>!c.addonAvailable).map(c=>c.name));
-  if(!available)throw Error("O catálogo do addon não devolveu nenhum dos 19 canais.");
+  console.info("KM TV addon:",available+"/"+addonChannels.length+" canais associados",addonChannels.filter(c=>!c.addonAvailable).map(c=>c.name));
+  if(!available)throw Error("O catálogo do addon não devolveu nenhum dos canais KM TV.");
   return true;
  }catch(e){console.error("KM TV addon:",e);return false}
 }
 async function streamFor(c){
+ if(c.directUrl)return {url:c.directUrl,type:/\\.m3u8(?:$|[?#])/i.test(c.directUrl)?"hls":"http"};
  if(c.pluginUri)throw Error(c.name+" está catalogado, mas a fonte do repositório é um endereço plugin:// exclusivo do Kodi ("+c.source+"). Não é um URL de vídeo e não pode ser reproduzido diretamente pelo ExoPlayer da KM TV. É necessário um fluxo HTTP autorizado fornecido pelo operador.");
  const ready=await addonReady;
  if(!ready)throw Error("Não foi possível contactar o addon de TV.");
@@ -137,4 +138,35 @@ async function previewFeatured(c,forceWeb=false){
  }catch(e){setFeatureLoading(false);console.warn("Pré-visualização do destaque indisponível:",e.message)}
 }
 window.addEventListener("resize",()=>{if(selected&&$("player").hidden){clearTimeout(window.kmTvPreviewResize);window.kmTvPreviewResize=setTimeout(()=>previewFeatured(FEATURED_CHANNEL),220)}});
-let startupChannel=FEATURED_CHANNEL;renderChannels();$("heroTitle").textContent=FEATURED_CHANNEL.name;$("heroLogo").src=FEATURED_CHANNEL.logo;$("heroLogo").alt=FEATURED_CHANNEL.name;$("featureMark").src=FEATURED_CHANNEL.logo;$("featureMark").alt=FEATURED_CHANNEL.name;selectChannel(FEATURED_CHANNEL,false);tick();setInterval(tick,30000);addonReady=checkAddon();addonReady.then(ok=>{if(ok)previewFeatured(FEATURED_CHANNEL)});loadEpg();setInterval(()=>{renderFeaturedEpg();renderChannelEpg();},60000);if("serviceWorker"in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("./sw.js").catch(console.warn);
+
+const VAVOO_PLAYLIST_URL="https://raw.githubusercontent.com/michaz1988/michaz1988.github.io/main/tv.m3u";
+function vavooNorm(value){return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
+async function loadVavooPlaylist(){
+ try{
+  const response=await fetch(VAVOO_PLAYLIST_URL,{cache:"no-store",headers:{Accept:"audio/x-mpegurl,text/plain"}});
+  if(!response.ok)throw Error("HTTP "+response.status);
+  const source=await response.text();
+  if(!source.trimStart().startsWith("#EXTM3U"))throw Error("A lista recebida não é M3U.");
+  const lines=source.split(/\\r?\\n/);let meta=null,added=0;
+  const existing=new Set(CHANNELS.map(c=>vavooNorm(c.name)));
+  for(const line of lines){
+   if(line.startsWith("#EXTINF:")){
+    const attrs={};for(const match of line.matchAll(/([\\w-]+)="([^"]*)"/g))attrs[match[1].toLowerCase()]=match[2];
+    const comma=line.indexOf(",");meta={name:comma>=0?line.slice(comma+1).trim():"Canal",logo:attrs["tvg-logo"]||"",epg:attrs["tvg-id"]||"",group:attrs["group-title"]||""};
+   }else if(line.trim()&&!line.trim().startsWith("#")&&meta){
+    const uri=line.trim(),name=meta.name||"Canal";
+    if(!existing.has(vavooNorm(name))){
+     const id="vavoo."+String(meta.epg||name).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+     CHANNELS.push({id,name,logo:meta.logo||"",epg:meta.epg||"",source:"VAVOO playlist",...( /^https?:\\/\\//i.test(uri)?{directUrl:uri}:{pluginUri:uri})});
+     existing.add(vavooNorm(name));added++;
+    }
+    meta=null;
+   }
+  }
+  console.info("KM TV VAVOO:",added+" canais importados da lista pública.");
+  renderChannels();
+  return added;
+ }catch(error){console.warn("KM TV VAVOO: não foi possível importar a lista:",error.message);return 0}
+}
+
+let startupChannel=FEATURED_CHANNEL;renderChannels();loadVavooPlaylist();$("heroTitle").textContent=FEATURED_CHANNEL.name;$("heroLogo").src=FEATURED_CHANNEL.logo;$("heroLogo").alt=FEATURED_CHANNEL.name;$("featureMark").src=FEATURED_CHANNEL.logo;$("featureMark").alt=FEATURED_CHANNEL.name;selectChannel(FEATURED_CHANNEL,false);tick();setInterval(tick,30000);addonReady=checkAddon();addonReady.then(ok=>{if(ok)previewFeatured(FEATURED_CHANNEL)});loadEpg();setInterval(()=>{renderFeaturedEpg();renderChannelEpg();},60000);if("serviceWorker"in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("./sw.js").catch(console.warn);
