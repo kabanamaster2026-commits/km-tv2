@@ -68,7 +68,8 @@ async function checkAddon(){
   const metas=catalog.metas||[];
   const aliases={"RTP 1":["RTP1"],"RTP 3":["RTP Notícias"],"Euronews":["Euronews PT"],"Canal 11":["Canal 11 Internacional"]};
   const norm=v=>(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
-  for(const channel of CHANNELS){
+  const addonChannels=CHANNELS.filter(channel=>!channel.pluginUri&&!channel.directUrl);
+  for(const channel of addonChannels){
    const suffix=channel.id.replace(/\./g,":");
    const exactId="tvpt:"+suffix;
    const byId=metas.find(m=>m.id===exactId||String(m.id||"").endsWith(":"+suffix));
@@ -78,7 +79,7 @@ async function checkAddon(){
    channel.streamId=meta?.id||null;
    channel.addonAvailable=!!meta;
   }
-  const available=CHANNELS.filter(c=>c.addonAvailable).length;
+  const available=addonChannels.filter(c=>c.addonAvailable).length;
   console.info("KM TV addon:",available+"/"+addonChannels.length+" canais associados",addonChannels.filter(c=>!c.addonAvailable).map(c=>c.name));
   if(!available)throw Error("O catálogo do addon não devolveu nenhum dos canais KM TV.");
   return true;
