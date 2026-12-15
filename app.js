@@ -86,17 +86,25 @@ async function checkAddon(){
  }catch(e){console.error("KM TV addon:",e);return false}
 }
 async function streamFor(c){
- if(c.directUrl)return {url:c.directUrl,type:/\\.m3u8(?:$|[?#])/i.test(c.directUrl)?"hls":"http"};
- if(c.pluginUri)throw Error(c.name+" está catalogado, mas a fonte do repositório é um endereço plugin:// exclusivo do Kodi ("+c.source+"). Não é um URL de vídeo e não pode ser reproduzido diretamente pelo ExoPlayer da KM TV. É necessário um fluxo HTTP autorizado fornecido pelo operador.");
+ if(c.directUrl)return {url:c.directUrl,type:/\.m3u8(?:$|[?#])/i.test(c.directUrl)?"hls":"http"};
+ if(c.addonBase&&c.streamId){
+  const endpoint=c.addonBase+"/stream/"+encodeURIComponent(c.addonType)+"/"+encodeURIComponent(c.streamId)+".json";
+  const data=await getJSON(endpoint);
+  const streams=(data.streams||[]).filter(x=>typeof x.url==="string"&&/^https?:\/\//i.test(x.url));
+  if(!streams.length)throw Error(c.name+": o addon não devolveu um URL HTTP de reprodução.");
+  streams.sort((a,b)=>((a.type==="hls"||/\.m3u8(?:$|[?#])/i.test(a.url)?0:1)-(b.type==="hls"||/\.m3u8(?:$|[?#])/i.test(b.url)?0:1)));
+  return streams[0];
+ }
+ if(c.pluginUri)throw Error(c.name+" está catalogado, mas a fonte é exclusiva do Kodi e não pode ser reproduzida diretamente pelo ExoPlayer. É necessário um fluxo HTTP autorizado.");
  const ready=await addonReady;
  if(!ready)throw Error("Não foi possível contactar o addon de TV.");
- if(!c.streamId)throw Error(c.name+" não foi encontrado no catálogo dos 19 canais do addon.");
+ if(!c.streamId)throw Error(c.name+" não foi encontrado no catálogo dos canais.");
  const endpoint=ADDON_BASE+"/stream/"+encodeURIComponent(addonType)+"/"+encodeURIComponent(c.streamId)+".json";
  const data=await getJSON(endpoint);
- const streams=(data.streams||[]).filter(s=>typeof s.url==="string"&&/^https?:\/\//i.test(s.url));
+ const streams=(data.streams||[]).filter(x=>typeof x.url==="string"&&/^https?:\/\//i.test(x.url));
  if(!streams.length)throw Error("O addon não devolveu nenhuma emissão para "+c.name+".");
- const score=s=>s.type==="hls"||/\.m3u8(?:$|[?#])/i.test(s.url)?0:s.type==="mp4"||/\.mp4(?:$|[?#])/i.test(s.url)?1:2;
- streams.sort((x,y)=>score(x)-score(y));
+ const score=x=>x.type==="hls"||/\.m3u8(?:$|[?#])/i.test(x.url)?0:x.type==="mp4"||/\.mp4(?:$|[?#])/i.test(x.url)?1:2;
+ streams.sort((a,b)=>score(a)-score(b));
  return streams[0];
 }
 async function play(c){selected=c;selectChannel(c,false);try{localStorage.setItem("km-tv-last-channel",c.id)}catch(e){}const fv=$("featureVideo");if(fv)fv.pause();if(heroHls){heroHls.destroy();heroHls=null}if(window.KMTVNative&&typeof window.KMTVNative.stopPreview==="function")window.KMTVNative.stopPreview();const req=++requestNo;$("player").hidden=false;$("playingTitle").textContent=c.name;$("playerLogo").src=c.logo;$("playerLogo").alt=c.name;$("message").hidden=false;$("message").innerHTML="<i></i><b>A pedir emissão ao addon…</b><span></span>";$("message").querySelector("span").textContent=c.name;$("playStatus").textContent="A ligar ao canal";const v=$("video");v.pause();v.removeAttribute("src");v.load();if(hls){hls.destroy();hls=null}try{const stream=await streamFor(c);if(req!==requestNo)return;if(window.KMTVNative&&typeof window.KMTVNative.play==="function"){window.KMTVNative.play(stream.url,c.name);$("message").hidden=true;$("playStatus").textContent="A reproduzir · "+c.name;return}const isHls=stream.type==="hls"||/\.m3u8(?:$|[?#])/i.test(stream.url);if(isHls&&window.Hls&&Hls.isSupported()){hls=new Hls({enableWorker:true,lowLatencyMode:true,backBufferLength:30});hls.on(Hls.Events.ERROR,(_,d)=>{if(req===requestNo&&d.fatal)playerError("Falha na emissão HLS: "+(d.details||d.type||"erro de rede/descodificação")+".")});hls.on(Hls.Events.MANIFEST_PARSED,()=>{if(req!==requestNo)return;$("message").hidden=true;v.play().then(()=>$("playStatus").textContent="A reproduzir · "+c.name).catch(()=>$("playStatus").textContent="Carrega em play para iniciar")});hls.loadSource(stream.url);hls.attachMedia(v);$("message").querySelector("b").textContent="A carregar emissão…"}else if(isHls&&v.canPlayType("application/vnd.apple.mpegurl")){v.src=stream.url;$("message").hidden=true;v.play().then(()=>$("playStatus").textContent="A reproduzir · "+c.name).catch(()=>$("playStatus").textContent="Carrega em play para iniciar")}else if(/\.mp4(?:$|[?#])/i.test(stream.url)||stream.type==="mp4"){v.src=stream.url;$("message").hidden=true;v.play().then(()=>$("playStatus").textContent="A reproduzir · "+c.name).catch(()=>$("playStatus").textContent="Carrega em play para iniciar")}else throw Error("O addon devolveu um formato que este leitor não suporta: "+(stream.type||"desconhecido")+".")}catch(e){if(req===requestNo)playerError(e.message)}}
@@ -140,6 +148,36 @@ async function previewFeatured(c,forceWeb=false){
 }
 window.addEventListener("resize",()=>{if(selected&&$("player").hidden){clearTimeout(window.kmTvPreviewResize);window.kmTvPreviewResize=setTimeout(()=>previewFeatured(FEATURED_CHANNEL),220)}});
 
+
+const MEUFUTEBOL_MANIFEST="https://meufutebol.oneplayhd.com/manifest.json";
+async function loadMeuFutebol(){
+ try{
+  const manifest=await getJSON(MEUFUTEBOL_MANIFEST);
+  const base=MEUFUTEBOL_MANIFEST.replace(/\/manifest\.json(?:\?.*)?$/,"");
+  const resources=(manifest.resources||[]).map(r=>typeof r==="string"?r:r.name);
+  if(!resources.includes("stream"))throw Error("O manifesto não disponibiliza o recurso stream.");
+  const types=(manifest.types||[]).filter(t=>t==="tv"||t==="channel");
+  if(!types.length)throw Error("O addon não anuncia canais TV/channel.");
+  const existing=new Set(CHANNELS.map(c=>vavooNorm(c.name)));
+  let added=0;
+  for(const type of types){
+   const catalogs=(manifest.catalogs||[]).filter(c=>c.type===type);
+   for(const catalog of catalogs){
+    const data=await getJSON(base+"/catalog/"+encodeURIComponent(type)+"/"+encodeURIComponent(catalog.id)+".json");
+    for(const meta of (data.metas||[])){
+     const name=String(meta.name||meta.title||"").trim();
+     if(!name||existing.has(vavooNorm(name))||!meta.id)continue;
+     CHANNELS.push({id:"meufutebol."+String(meta.id).replace(/[^a-z0-9._:-]/gi,"-"),name,logo:meta.logo||manifest.logo||"",epg:meta.id,source:"Meu Futebol · Stremio",addonBase:base,addonType:type,streamId:meta.id});
+     existing.add(vavooNorm(name));added++;
+    }
+   }
+  }
+  if(added){renderChannels();console.info("KM TV Meu Futebol:",added+" canais importados.");}
+  else console.info("KM TV Meu Futebol: não foram encontrados canais novos no catálogo.");
+  return added;
+ }catch(error){console.warn("KM TV Meu Futebol: importação indisponível:",error.message);return 0}
+}
+
 const VAVOO_PLAYLIST_URL="https://raw.githubusercontent.com/michaz1988/michaz1988.github.io/main/tv.m3u";
 function vavooNorm(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
 async function loadVavooPlaylist(){
@@ -169,4 +207,4 @@ async function loadVavooPlaylist(){
   return added;
  }catch(error){console.warn("KM TV VAVOO: não foi possível importar a lista:",error.message);return 0}
 }
-let startupChannel=FEATURED_CHANNEL;renderChannels();loadVavooPlaylist();$("heroTitle").textContent=FEATURED_CHANNEL.name;$("heroLogo").src=FEATURED_CHANNEL.logo;$("heroLogo").alt=FEATURED_CHANNEL.name;$("featureMark").src=FEATURED_CHANNEL.logo;$("featureMark").alt=FEATURED_CHANNEL.name;selectChannel(FEATURED_CHANNEL,false);tick();setInterval(tick,30000);addonReady=checkAddon();addonReady.then(ok=>{if(ok)previewFeatured(FEATURED_CHANNEL)});loadEpg();setInterval(()=>{renderFeaturedEpg();renderChannelEpg();},60000);if("serviceWorker"in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("./sw.js").catch(console.warn);
+let startupChannel=FEATURED_CHANNEL;renderChannels();loadVavooPlaylist();loadMeuFutebol();$("heroTitle").textContent=FEATURED_CHANNEL.name;$("heroLogo").src=FEATURED_CHANNEL.logo;$("heroLogo").alt=FEATURED_CHANNEL.name;$("featureMark").src=FEATURED_CHANNEL.logo;$("featureMark").alt=FEATURED_CHANNEL.name;selectChannel(FEATURED_CHANNEL,false);tick();setInterval(tick,30000);addonReady=checkAddon();addonReady.then(ok=>{if(ok)previewFeatured(FEATURED_CHANNEL)});loadEpg();setInterval(()=>{renderFeaturedEpg();renderChannelEpg();},60000);if("serviceWorker"in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("./sw.js").catch(console.warn);
