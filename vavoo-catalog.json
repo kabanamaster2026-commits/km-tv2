@@ -1,0 +1,8 @@
+{
+  "source": "https://raw.githubusercontent.com/michaz1988/michaz1988.github.io/main/tv.m3u",
+  "format": "M3U",
+  "integration": "KM TV imports entries at startup, uses tvg-logo and tvg-id metadata, keeps one flat channel rail, and sends direct HTTP(S) streams to the existing ExoPlayer/HLS path.",
+  "compatibility": "Kodi plugin:// entries are displayed in the catalog but are not directly playable by ExoPlayer. Only direct HTTP(S) media URLs are passed to the player.",
+  "refresh": "Fetched on every app start with cache disabled.",
+  "note": "This catalog mirrors the public playlist, not the complete private/runtime catalog inside the VAVOO Kodi add-on."
+}
