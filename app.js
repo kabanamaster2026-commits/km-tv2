@@ -141,24 +141,24 @@ async function previewFeatured(c,forceWeb=false){
 window.addEventListener("resize",()=>{if(selected&&$("player").hidden){clearTimeout(window.kmTvPreviewResize);window.kmTvPreviewResize=setTimeout(()=>previewFeatured(FEATURED_CHANNEL),220)}});
 
 const VAVOO_PLAYLIST_URL="https://raw.githubusercontent.com/michaz1988/michaz1988.github.io/main/tv.m3u";
-function vavooNorm(value){return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
+function vavooNorm(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
 async function loadVavooPlaylist(){
  try{
   const response=await fetch(VAVOO_PLAYLIST_URL,{cache:"no-store",headers:{Accept:"audio/x-mpegurl,text/plain"}});
   if(!response.ok)throw Error("HTTP "+response.status);
   const source=await response.text();
   if(!source.trimStart().startsWith("#EXTM3U"))throw Error("A lista recebida não é M3U.");
-  const lines=source.split(/\\r?\\n/);let meta=null,added=0;
+  const lines=source.split(/\r?\n/);let meta=null,added=0;
   const existing=new Set(CHANNELS.map(c=>vavooNorm(c.name)));
   for(const line of lines){
    if(line.startsWith("#EXTINF:")){
-    const attrs={};for(const match of line.matchAll(/([\\w-]+)="([^"]*)"/g))attrs[match[1].toLowerCase()]=match[2];
+    const attrs={};for(const match of line.matchAll(/([\w-]+)="([^"]*)"/g))attrs[match[1].toLowerCase()]=match[2];
     const comma=line.indexOf(",");meta={name:comma>=0?line.slice(comma+1).trim():"Canal",logo:attrs["tvg-logo"]||"",epg:attrs["tvg-id"]||"",group:attrs["group-title"]||""};
    }else if(line.trim()&&!line.trim().startsWith("#")&&meta){
     const uri=line.trim(),name=meta.name||"Canal";
     if(!existing.has(vavooNorm(name))){
      const id="vavoo."+String(meta.epg||name).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-     CHANNELS.push({id,name,logo:meta.logo||"",epg:meta.epg||"",source:"VAVOO playlist",...( /^https?:\\/\\//i.test(uri)?{directUrl:uri}:{pluginUri:uri})});
+     CHANNELS.push({id,name,logo:meta.logo||"",epg:meta.epg||"",source:"VAVOO playlist",...( /^https?:\/\//i.test(uri)?{directUrl:uri}:{pluginUri:uri})});
      existing.add(vavooNorm(name));added++;
     }
     meta=null;
@@ -169,5 +169,4 @@ async function loadVavooPlaylist(){
   return added;
  }catch(error){console.warn("KM TV VAVOO: não foi possível importar a lista:",error.message);return 0}
 }
-
 let startupChannel=FEATURED_CHANNEL;renderChannels();loadVavooPlaylist();$("heroTitle").textContent=FEATURED_CHANNEL.name;$("heroLogo").src=FEATURED_CHANNEL.logo;$("heroLogo").alt=FEATURED_CHANNEL.name;$("featureMark").src=FEATURED_CHANNEL.logo;$("featureMark").alt=FEATURED_CHANNEL.name;selectChannel(FEATURED_CHANNEL,false);tick();setInterval(tick,30000);addonReady=checkAddon();addonReady.then(ok=>{if(ok)previewFeatured(FEATURED_CHANNEL)});loadEpg();setInterval(()=>{renderFeaturedEpg();renderChannelEpg();},60000);if("serviceWorker"in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("./sw.js").catch(console.warn);
