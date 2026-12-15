@@ -207,4 +207,34 @@ async function loadVavooPlaylist(){
   return added;
  }catch(error){console.warn("KM TV VAVOO: não foi possível importar a lista:",error.message);return 0}
 }
-let startupChannel=FEATURED_CHANNEL;renderChannels();loadVavooPlaylist();loadMeuFutebol();$("heroTitle").textContent=FEATURED_CHANNEL.name;$("heroLogo").src=FEATURED_CHANNEL.logo;$("heroLogo").alt=FEATURED_CHANNEL.name;$("featureMark").src=FEATURED_CHANNEL.logo;$("featureMark").alt=FEATURED_CHANNEL.name;selectChannel(FEATURED_CHANNEL,false);tick();setInterval(tick,30000);addonReady=checkAddon();addonReady.then(ok=>{if(ok)previewFeatured(FEATURED_CHANNEL)});loadEpg();setInterval(()=>{renderFeaturedEpg();renderChannelEpg();},60000);if("serviceWorker"in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("./sw.js").catch(console.warn);
+
+const M3UPT_PLAYLIST_URL="https://m3upt.com/iptv";
+async function loadM3UPTPlaylist(){
+ try{
+  const response=await fetch(M3UPT_PLAYLIST_URL,{cache:"no-store",headers:{Accept:"audio/x-mpegurl,application/vnd.apple.mpegurl,text/plain"}});
+  if(!response.ok)throw Error("HTTP "+response.status);
+  const source=await response.text();
+  if(!source.trimStart().startsWith("#EXTM3U"))throw Error("A resposta M3UPT não é uma lista M3U.");
+  const allowed=new Set(["rtp1","rtp2","rtp3","rtpnoticias","rtpmemoria","rtpacores","rtpmadeira","rtpafrica","rtpinternacional","sic","sicnoticias","cnnportugal","cnnbrasil","tvi","tviinternacional","tvificcao","tvireality","v+tvi","portocanal","canal11internacional","artv","euronewspt","fueltv","redbulltv","fashiontv"]);
+  const existing=new Set(CHANNELS.map(c=>vavooNorm(c.name)));
+  const lines=source.split(/\r?\n/);let meta=null,added=0;
+  for(const line of lines){
+   if(line.startsWith("#EXTINF:")){
+    const attrs={};for(const match of line.matchAll(/([\\w-]+)="([^"]*)"/g))attrs[match[1].toLowerCase()]=match[2];
+    const comma=line.indexOf(",");meta={name:comma>=0?line.slice(comma+1).trim():"Canal",logo:attrs["tvg-logo"]||"",epg:attrs["tvg-id"]||"",group:attrs["group-title"]||""};
+   }else if(line.trim()&&!line.trim().startsWith("#")&&meta){
+    const uri=line.trim(),name=meta.name||"Canal",key=vavooNorm(name);
+    if((!meta.group||/tv/i.test(meta.group))&&allowed.has(key)&&!existing.has(key)&&/^https?:\/\//i.test(uri)){
+     CHANNELS.push({id:"m3upt."+String(meta.epg||name).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),name,logo:meta.logo,epg:meta.epg,source:"M3UPT · emissão pública",directUrl:uri});
+     existing.add(key);added++;
+    }
+    meta=null;
+   }
+  }
+  console.info("KM TV M3UPT:",added+" canais portugueses novos importados.");
+  if(added)renderChannels();
+  return added;
+ }catch(error){console.warn("KM TV M3UPT: importação indisponível:",error.message);return 0}
+}
+
+let startupChannel=FEATURED_CHANNEL;renderChannels();loadVavooPlaylist();loadMeuFutebol();loadM3UPTPlaylist();$("heroTitle").textContent=FEATURED_CHANNEL.name;$("heroLogo").src=FEATURED_CHANNEL.logo;$("heroLogo").alt=FEATURED_CHANNEL.name;$("featureMark").src=FEATURED_CHANNEL.logo;$("featureMark").alt=FEATURED_CHANNEL.name;selectChannel(FEATURED_CHANNEL,false);tick();setInterval(tick,30000);addonReady=checkAddon();addonReady.then(ok=>{if(ok)previewFeatured(FEATURED_CHANNEL)});loadEpg();setInterval(()=>{renderFeaturedEpg();renderChannelEpg();},60000);if("serviceWorker"in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("./sw.js").catch(console.warn);
