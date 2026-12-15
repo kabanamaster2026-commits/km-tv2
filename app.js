@@ -220,7 +220,7 @@ async function loadM3UPTPlaylist(){
   const lines=source.split(/\r?\n/);let meta=null,added=0;
   for(const line of lines){
    if(line.startsWith("#EXTINF:")){
-    const attrs={};for(const match of line.matchAll(/([\\w-]+)="([^"]*)"/g))attrs[match[1].toLowerCase()]=match[2];
+    const attrs={};for(const match of line.matchAll(/([\w-]+)="([^"]*)"/g))attrs[match[1].toLowerCase()]=match[2];
     const comma=line.indexOf(",");meta={name:comma>=0?line.slice(comma+1).trim():"Canal",logo:attrs["tvg-logo"]||"",epg:attrs["tvg-id"]||"",group:attrs["group-title"]||""};
    }else if(line.trim()&&!line.trim().startsWith("#")&&meta){
     const uri=line.trim(),name=meta.name||"Canal",key=vavooNorm(name);
