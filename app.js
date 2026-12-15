@@ -21,6 +21,18 @@ const CHANNELS=[
 {id:"pt.canal11",name:"Canal 11",logo:LOGO+"Canal11.pt.png",epg:"Canal11.pt"},
 {id:"pt.portocanal",name:"Porto Canal",logo:LOGO+"PortoCanal.pt.png",epg:"PortoCanal.pt"}
 ];
+
+const SPORTS_CHANNELS=[
+{id:"sports.dazn1",name:"DAZN 1",logo:"https://michaz1988.github.io/logos/dazn1.png",epg:"DAZN1",source:"Kodi VAVOO",pluginUri:"plugin://plugin.video.vavooto/?name=DAZN+1"},
+{id:"sports.dazn2",name:"DAZN 2",logo:"https://michaz1988.github.io/logos/dazn2.png",epg:"DAZN2",source:"Kodi VAVOO",pluginUri:"plugin://plugin.video.vavooto/?name=DAZN+2"},
+{id:"sports.eurosport1",name:"Eurosport 1",logo:"https://michaz1988.github.io/logos/eurosport1.png",epg:"Eurosport1",source:"Kodi Joyn",pluginUri:"plugin://plugin.video.joyn/?mode=play_video&video_id=eurosport1-de&stream_type=LIVE"},
+{id:"sports.eurosport2",name:"Eurosport 2",logo:"https://michaz1988.github.io/logos/eurosport2.png",epg:"Eurosport2",source:"Kodi VAVOO",pluginUri:"plugin://plugin.video.vavooto/?name=EUROSPORT+2"},
+{id:"sports.sport1",name:"Sport 1",logo:"https://michaz1988.github.io/logos/sport1.png",epg:"Sport1",source:"Kodi Joyn",pluginUri:"plugin://plugin.video.joyn/?mode=play_video&video_id=sport1-de&stream_type=LIVE"},
+{id:"sports.sportdigital",name:"Sportdigital",logo:"https://michaz1988.github.io/logos/sportdigital.png",epg:"Sportdigital",source:"Kodi VAVOO",pluginUri:"plugin://plugin.video.vavooto/?name=SPORT+DIGITAL"},
+{id:"sports.orfsport",name:"ORF Sport+",logo:"https://michaz1988.github.io/logos/orfsportplus.png",epg:"ORFSportPlus",source:"Kodi Joyn",pluginUri:"plugin://plugin.video.joyn/?mode=play_video&video_id=orf-sport-plus-at&stream_type=LIVE"}
+];
+CHANNELS.push(...SPORTS_CHANNELS);
+
 const $=id=>document.getElementById(id);const FEATURED_CHANNEL=CHANNELS.find(c=>c.featured);let selected=FEATURED_CHANNEL,hls=null,heroHls=null,requestNo=0,epgData=new Map(),addonType="tv",addonReady=null;
 async function getJSON(url){let last;for(let attempt=0;attempt<3;attempt++){try{const r=await fetch(url,{method:"GET",mode:"cors",cache:"no-store",headers:{Accept:"application/json"}});if(!r.ok){const error=Error("HTTP "+r.status+" — "+url);if(r.status<500&&r.status!==429)throw error;last=error}else{const type=r.headers.get("content-type")||"";if(!type.includes("json")){const body=await r.text();throw Error("Resposta não JSON ("+type+"): "+body.slice(0,120))}return await r.json()}}catch(e){last=e;if(attempt===2||(/^HTTP 4/.test(e.message)&&!/^HTTP 429/.test(e.message)))throw e}await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)))}throw last||Error("Falha de ligação ao addon")}
 
@@ -73,6 +85,7 @@ async function checkAddon(){
  }catch(e){console.error("KM TV addon:",e);return false}
 }
 async function streamFor(c){
+ if(c.pluginUri)throw Error(c.name+" está catalogado, mas a fonte do repositório é um endereço plugin:// exclusivo do Kodi ("+c.source+"). Não é um URL de vídeo e não pode ser reproduzido diretamente pelo ExoPlayer da KM TV. É necessário um fluxo HTTP autorizado fornecido pelo operador.");
  const ready=await addonReady;
  if(!ready)throw Error("Não foi possível contactar o addon de TV.");
  if(!c.streamId)throw Error(c.name+" não foi encontrado no catálogo dos 19 canais do addon.");
