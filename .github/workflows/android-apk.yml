@@ -2,9 +2,10 @@ name: Build KM TV APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, sports-site-reader]
     paths:
       - 'android/**'
+      - 'app.js'
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:
 
@@ -27,6 +28,8 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Validate JavaScript
+        run: node --check app.js
       - name: Build APK
         working-directory: android
         run: gradle --no-daemon assembleDebug
