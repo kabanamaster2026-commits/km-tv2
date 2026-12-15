@@ -1,0 +1,70 @@
+{
+  "source": "https://michaz1988.github.io/tv.m3u",
+  "sourceType": "Kodi M3U playlist",
+  "note": "These are Kodi plugin:// routes, not direct HTTP media URLs. KM TV's native ExoPlayer cannot play them directly. Replace only with operator-authorized HTTP(S) streams.",
+  "channels": [
+    {
+      "id": "sports.dazn1",
+      "name": "DAZN 1",
+      "logo": "https://michaz1988.github.io/logos/dazn1.png",
+      "epg": "DAZN1",
+      "source": "Kodi VAVOO",
+      "kodiPluginUri": "plugin://plugin.video.vavooto/?name=DAZN+1",
+      "playableInKmTv": false
+    },
+    {
+      "id": "sports.dazn2",
+      "name": "DAZN 2",
+      "logo": "https://michaz1988.github.io/logos/dazn2.png",
+      "epg": "DAZN2",
+      "source": "Kodi VAVOO",
+      "kodiPluginUri": "plugin://plugin.video.vavooto/?name=DAZN+2",
+      "playableInKmTv": false
+    },
+    {
+      "id": "sports.eurosport1",
+      "name": "Eurosport 1",
+      "logo": "https://michaz1988.github.io/logos/eurosport1.png",
+      "epg": "Eurosport1",
+      "source": "Kodi Joyn",
+      "kodiPluginUri": "plugin://plugin.video.joyn/?mode=play_video&video_id=eurosport1-de&stream_type=LIVE",
+      "playableInKmTv": false
+    },
+    {
+      "id": "sports.eurosport2",
+      "name": "Eurosport 2",
+      "logo": "https://michaz1988.github.io/logos/eurosport2.png",
+      "epg": "Eurosport2",
+      "source": "Kodi VAVOO",
+      "kodiPluginUri": "plugin://plugin.video.vavooto/?name=EUROSPORT+2",
+      "playableInKmTv": false
+    },
+    {
+      "id": "sports.sport1",
+      "name": "Sport 1",
+      "logo": "https://michaz1988.github.io/logos/sport1.png",
+      "epg": "Sport1",
+      "source": "Kodi Joyn",
+      "kodiPluginUri": "plugin://plugin.video.joyn/?mode=play_video&video_id=sport1-de&stream_type=LIVE",
+      "playableInKmTv": false
+    },
+    {
+      "id": "sports.sportdigital",
+      "name": "Sportdigital",
+      "logo": "https://michaz1988.github.io/logos/sportdigital.png",
+      "epg": "Sportdigital",
+      "source": "Kodi VAVOO",
+      "kodiPluginUri": "plugin://plugin.video.vavooto/?name=SPORT+DIGITAL",
+      "playableInKmTv": false
+    },
+    {
+      "id": "sports.orfsport",
+      "name": "ORF Sport+",
+      "logo": "https://michaz1988.github.io/logos/orfsportplus.png",
+      "epg": "ORFSportPlus",
+      "source": "Kodi Joyn",
+      "kodiPluginUri": "plugin://plugin.video.joyn/?mode=play_video&video_id=orf-sport-plus-at&stream_type=LIVE",
+      "playableInKmTv": false
+    }
+  ]
+}
