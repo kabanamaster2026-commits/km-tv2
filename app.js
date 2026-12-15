@@ -215,7 +215,7 @@ async function loadM3UPTPlaylist(){
   if(!response.ok)throw Error("HTTP "+response.status);
   const source=await response.text();
   if(!source.trimStart().startsWith("#EXTM3U"))throw Error("A resposta M3UPT não é uma lista M3U.");
-  const allowed=new Set(["rtp1","rtp2","rtp3","rtpnoticias","rtpmemoria","rtpacores","rtpmadeira","rtpafrica","rtpinternacional","sic","sicnoticias","cnnportugal","cnnbrasil","tvi","tviinternacional","tvificcao","tvireality","v+tvi","portocanal","canal11internacional","artv","euronewspt","fueltv","redbulltv","fashiontv"]);
+  const allowed=new Set(["rtp1","rtp2","rtp3","rtpnoticias","rtpmemoria","rtpacores","rtpmadeira","rtpafrica","rtpinternacional","sic","sicnoticias","cnnportugal","cnnbrasil","tvi","tviinternacional","tvificcao","tvireality","vtvi","portocanal","canal11internacional","artv","euronewspt","fueltv","redbulltv","fashiontv"]);
   const existing=new Set(CHANNELS.map(c=>vavooNorm(c.name)));
   const lines=source.split(/\r?\n/);let meta=null,added=0;
   for(const line of lines){
