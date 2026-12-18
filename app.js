@@ -133,7 +133,7 @@ const SPORTS_CHANNELS=[
 ];
 function renderSportsChannels(){
  const root=$("sportsChannels");if(!root)return;root.innerHTML="";
- SPORTS_CHANNELS.forEach(ch=>{const b=document.createElement("button");b.type="button";b.className="sports-card";b.innerHTML='<span class="sports-card-mark">KM</span><span class="sports-card-group"></span><b></b><small>ABRIR CANAL <i>↗</i></small>';b.querySelector(".sports-card-group").textContent=ch.group;b.querySelector("b").textContent=ch.name;b.addEventListener("click",()=>openSportsChannel(ch));root.append(b)});
+ SPORTS_CHANNELS.forEach(ch=>{const b=document.createElement("button");b.type="button";b.className="sports-card";b.innerHTML='<span class="sports-logo"></span><span class="sports-card-group"></span><b></b><small>ABRIR CANAL <i>↗</i></small>';const logo=b.querySelector(".sports-logo");logo.className="sports-logo "+(ch.group==="DAZN"?"dazn-logo":"sporttv-logo");logo.textContent=ch.group==="DAZN"?"DAZN":"SPORT TV";b.querySelector(".sports-card-group").textContent=ch.group;b.querySelector("b").textContent=ch.name;b.addEventListener("click",()=>openSportsChannel(ch));root.append(b)});
 }
 function setAppView(view){
  const sports=view==="sports";$("tvView").hidden=sports;$("sportsView").hidden=!sports;
