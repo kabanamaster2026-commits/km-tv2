@@ -125,3 +125,30 @@ async function previewFeatured(c,forceWeb=false){
 }
 window.addEventListener("resize",()=>{if(selected&&$("player").hidden){clearTimeout(window.kmTvPreviewResize);window.kmTvPreviewResize=setTimeout(()=>previewFeatured(FEATURED_CHANNEL),220)}});
 let startupChannel=FEATURED_CHANNEL;renderChannels();$("heroTitle").textContent=FEATURED_CHANNEL.name;$("heroLogo").src=FEATURED_CHANNEL.logo;$("heroLogo").alt=FEATURED_CHANNEL.name;$("featureMark").src=FEATURED_CHANNEL.logo;$("featureMark").alt=FEATURED_CHANNEL.name;selectChannel(FEATURED_CHANNEL,false);tick();setInterval(tick,30000);addonReady=checkAddon();addonReady.then(ok=>{if(ok)previewFeatured(FEATURED_CHANNEL)});loadEpg();setInterval(()=>{renderFeaturedEpg();renderChannelEpg();},60000);if("serviceWorker"in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("./sw.js").catch(console.warn);
+
+
+const SPORTS_CHANNELS=[
+ ...Array.from({length:5},(_,i)=>({id:"sport-"+(i+1),name:"Sport TV "+(i+1),group:"SPORT TV",url:"https://oca-multimedia-tvemdireto.blogspot.com/p/sport-tv-"+(i+1)+".html"})),
+ ...Array.from({length:5},(_,i)=>({id:"dazn-"+(i+1),name:"DAZN "+(i+1),group:"DAZN",url:"https://oca-multimedia-tvemdireto.blogspot.com/p/dazn-"+(i+1)+".html"}))
+];
+function renderSportsChannels(){
+ const root=$("sportsChannels");if(!root)return;root.innerHTML="";
+ SPORTS_CHANNELS.forEach(ch=>{const b=document.createElement("button");b.type="button";b.className="sports-card";b.innerHTML='<span class="sports-card-mark">KM</span><span class="sports-card-group"></span><b></b><small>ABRIR CANAL <i>↗</i></small>';b.querySelector(".sports-card-group").textContent=ch.group;b.querySelector("b").textContent=ch.name;b.addEventListener("click",()=>openSportsChannel(ch));root.append(b)});
+}
+function setAppView(view){
+ const sports=view==="sports";$("tvView").hidden=sports;$("sportsView").hidden=!sports;
+ document.querySelectorAll(".app-tab").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+ try{sessionStorage.setItem("km-tv-view",view)}catch(e){}
+}
+function openSportsChannel(ch){
+ const frame=$("sportsFrame"),overlay=$("sportsPlayer");
+ $("sportsPlayingTitle").textContent=ch.name;$("sportsLoadMessage").textContent="A abrir "+ch.name+"…";
+ overlay.hidden=false;frame.src="about:blank";
+ requestAnimationFrame(()=>{frame.src=ch.url});
+}
+function closeSportsPlayer(){const frame=$("sportsFrame");frame.src="about:blank";$("sportsPlayer").hidden=true}
+document.querySelectorAll(".app-tab").forEach(b=>b.addEventListener("click",()=>setAppView(b.dataset.view)));
+$("sportsBack").addEventListener("click",closeSportsPlayer);
+$("sportsFrame").addEventListener("load",()=>{$("sportsLoadMessage").textContent="Se o leitor não aparecer, o site pode não permitir incorporação nesta aplicação."});
+renderSportsChannels();
+try{if(sessionStorage.getItem("km-tv-view")==="sports")setAppView("sports")}catch(e){}
